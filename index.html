@@ -63,25 +63,25 @@
                 <div class="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white px-3.5 py-2 rounded-xl shadow-sm border border-slate-200" id="fuel-price-bar">
                     <div class="flex flex-col items-start pr-1">
                         <span class="text-[11px] font-bold text-[#07145c] leading-none">Đơn giá (đ/lít)</span>
-                        <span class="text-[9px] italic text-slate-400 mt-0.5 leading-none">Cập nhật: 17/12/2026</span>
+                        <span class="text-[9px] italic text-slate-400 mt-0.5 leading-none">Cập nhật: 24/12/2026</span>
                     </div>
 
                     <!-- Xăng E10-95III: Đỏ -->
                     <label class="flex items-center gap-1.5 bg-red-50 border border-red-200 px-2 py-1 rounded-lg text-[11px] font-bold text-red-700">
                         <span>Xăng E10-95III</span>
-                        <input type="number" id="price-e10" value="18040" class="fuel-price-input w-20 border border-red-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right" oninput="syncFuelPrices()">
+                        <input type="number" id="price-e10" value="18630" class="fuel-price-input w-20 border border-red-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right" oninput="syncFuelPrices()">
                     </label>
 
                     <!-- Dầu mới: Xanh ngọc -->
                     <label class="flex items-center gap-1.5 bg-teal-50 border border-teal-200 px-2 py-1 rounded-lg text-[11px] font-bold text-teal-700">
                         <span>Dầu mới</span>
-                        <input type="number" id="price-new-oil" value="24280" class="fuel-price-input w-20 border border-teal-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right" oninput="syncFuelPrices()">
+                        <input type="number" id="price-new-oil" value="24450" class="fuel-price-input w-20 border border-teal-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right" oninput="syncFuelPrices()">
                     </label>
 
                     <!-- Dầu cũ: Xanh dương đậm -->
                     <label class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg text-[11px] font-bold text-blue-800">
                         <span>Dầu cũ</span>
-                        <input type="number" id="price-old-oil" value="22180" class="fuel-price-input w-20 border border-blue-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right" oninput="syncFuelPrices()">
+                        <input type="number" id="price-old-oil" value="22350" class="fuel-price-input w-20 border border-blue-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right" oninput="syncFuelPrices()">
                     </label>
                 </div>
             </div>
@@ -359,12 +359,12 @@
 
     <script>
         const nozzleData = {
-            1: { id: 1, name: "Vòi 1 (4201)", fuel: "Dầu cũ", price: 22180, theme: "blue" },
-            2: { id: 2, name: "Vòi 2 (4202)", fuel: "Xăng E10-95III", price: 18040, theme: "red" },
-            3: { id: 3, name: "Vòi 3 (4203)", fuel: "Xăng E10-95III", price: 18040, theme: "red" },
-            4: { id: 4, name: "Vòi 4 (4204)", fuel: "Dầu mới", price: 24280, theme: "teal" },
-            5: { id: 5, name: "Vòi 5 (4205)", fuel: "Xăng E10-95III", price: 18040, theme: "red" },
-            6: { id: 6, name: "Vòi 6 (4206)", fuel: "Dầu mới", price: 24280, theme: "teal" }
+            1: { id: 1, name: "Vòi 1 (4201)", fuel: "Dầu cũ", price: 22350, theme: "blue" },
+            2: { id: 2, name: "Vòi 2 (4202)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            3: { id: 3, name: "Vòi 3 (4203)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            4: { id: 4, name: "Vòi 4 (4204)", fuel: "Dầu mới", price: 24450, theme: "teal" },
+            5: { id: 5, name: "Vòi 5 (4205)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            6: { id: 6, name: "Vòi 6 (4206)", fuel: "Dầu mới", price: 24450, theme: "teal" }
         };
 
         const fuelThemes = {
