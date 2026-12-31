@@ -80,6 +80,17 @@
             box-shadow: 0 0 0 2.5px rgba(36, 86, 167, 0.25) !important;
         }
 
+        /* Trạng thái khóa ô nhập liệu */
+        .input-locked {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            cursor: not-allowed !important;
+            opacity: 0.88;
+        }
+        .input-locked-muted {
+            color: #94a3b8 !important;
+        }
+
         /* 3. Nút dán ảnh SCADA chỉ hiện trên mobile/tablet, ẩn trên Chrome máy tính */
         .mobile-only-paste-btn {
             display: none;
@@ -661,14 +672,20 @@
 
     </div>
 
-    <!-- 1. Bàn phím số tùy chỉnh giao diện mobile (1-9, 000, 0, ., Xóa, Xong) -->
+    <!-- 1. Bàn phím số tùy chỉnh giao diện mobile (1-9, 000, 0, ., Xóa, Xong = Enter) -->
     <div id="custom-numpad" class="no-print" role="dialog" aria-label="Bàn phím số">
-        <div class="flex items-center justify-between px-1.5 pb-1.5">
+        <div class="flex items-center justify-between px-1.5 pb-1.5 gap-2">
             <span id="numpad-field-label" class="text-[11px] font-bold text-[#07145c] truncate">Đang nhập số</span>
-            <button type="button" id="numpad-clear-all"
-                    class="text-[11px] font-bold text-[#f05a17] px-2 py-0.5 rounded-md active:bg-orange-100">
-                Xóa ô
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="numpad-clear-all"
+                        class="text-[11px] font-bold text-[#f05a17] px-2 py-0.5 rounded-md active:bg-orange-100">
+                    Xóa ô
+                </button>
+                <button type="button" id="numpad-hide"
+                        class="text-[11px] font-bold text-slate-600 bg-white/80 border border-slate-300/80 px-2 py-0.5 rounded-md active:bg-slate-200">
+                    Ẩn ⌄
+                </button>
+            </div>
         </div>
         <div class="numpad-grid">
             <button type="button" class="np-key" data-key="1">1</button>
@@ -749,6 +766,11 @@
         let toastTimer = null;
         let backspaceHoldTimer = null;
         let backspaceRepeatInterval = null;
+
+        // Trạng thái ảnh SCADA đã dán/chọn để khóa ô nhập liệu tương ứng
+        const scadaLoaded = { start: false, end: false };
+        const scadaParsedMap = { start: {}, end: {} };
+        const scadaSession = { start: 0, end: 0 };
 
         function showToast(msg, duration = 2200) {
             const el = document.getElementById('app-toast');
@@ -868,7 +890,7 @@
         }
 
         function openNumpadFor(input) {
-            if (!isMobileDevice) return;
+            if (!isMobileDevice || !input || input.disabled) return;
             if (activeNumpadInput && activeNumpadInput !== input) {
                 activeNumpadInput.classList.remove('numpad-active');
             }
@@ -908,13 +930,130 @@
             stopBackspaceHold();
         }
 
+        // Focus thông minh cho cả Mobile (bàn phím số / bàn phím văn bản) và Desktop
+        function focusInputSmart(target) {
+            if (!target || target.disabled) return false;
+            if (isMobileDevice) {
+                if (target.getAttribute('data-text-input') === 'true') {
+                    closeNumpad();
+                    target.focus();
+                } else if (target.hasAttribute('data-numpad')) {
+                    if (document.activeElement && document.activeElement !== target && document.activeElement.getAttribute && document.activeElement.getAttribute('data-text-input') === 'true') {
+                        document.activeElement.blur();
+                    }
+                    openNumpadFor(target);
+                } else {
+                    closeNumpad();
+                    target.focus();
+                }
+            } else {
+                target.focus();
+            }
+            return true;
+        }
+
+        // Điều hướng thông minh khi nhấn phím Enter (Desktop) hoặc phím "Xong" (Mobile)
+        function handleSmartEnter(currentInput) {
+            if (!currentInput) {
+                closeNumpad();
+                return;
+            }
+
+            // 1. Nhóm đơn giá nhiên liệu: nhảy vòng tròn
+            if (currentInput.classList.contains('fuel-price-input')) {
+                const list = Array.from(document.querySelectorAll('.fuel-price-input')).filter(el => !el.disabled);
+                const idx = list.indexOf(currentInput);
+                if (list.length > 1 && idx !== -1) {
+                    focusInputSmart(list[(idx + 1) % list.length]);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            // 2. Ngày trực -> chuyển sang Tiền (+)
+            if (currentInput.id === 'shift-date') {
+                const incoming = document.getElementById('exp-incoming');
+                if (incoming && !incoming.disabled) {
+                    focusInputSmart(incoming);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            // 3. Tiền (+) -> chuyển sang ô Số công tơ đầu tiên chưa bị khóa
+            if (currentInput.id === 'exp-incoming') {
+                const firstUnlocked = document.querySelector('#nozzles-container .nozzle-start:not(:disabled), #nozzles-container .nozzle-end:not(:disabled), #nozzles-container .nozzle-vol:not(:disabled)');
+                if (firstUnlocked) {
+                    focusInputSmart(firstUnlocked);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            // 4. Số đầu / Số cuối các vòi bơm: nhảy vòng tròn giữa các ô Số đầu - Số cuối chưa bị khóa (bỏ qua ô Lượng bán)
+            if (currentInput.classList.contains('nozzle-start') || currentInput.classList.contains('nozzle-end')) {
+                const list = Array.from(document.querySelectorAll('#nozzles-container .nozzle-start, #nozzles-container .nozzle-end'))
+                    .filter(el => !el.disabled);
+                const idx = list.indexOf(currentInput);
+                if (list.length > 1 && idx !== -1) {
+                    focusInputSmart(list[(idx + 1) % list.length]);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            // 5. Lượng bán trực tiếp: nhảy vòng tròn giữa các ô Lượng bán chưa bị khóa
+            if (currentInput.classList.contains('nozzle-vol')) {
+                const list = Array.from(document.querySelectorAll('#nozzles-container .nozzle-vol'))
+                    .filter(el => !el.disabled);
+                const idx = list.indexOf(currentInput);
+                if (list.length > 1 && idx !== -1) {
+                    focusInputSmart(list[(idx + 1) % list.length]);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            // 6. Chi phí ca: nhảy vòng tròn từ trái sang phải, trên xuống dưới (Thẻ -> QR -> HĐ -> Nợ -> CK -> BHTQ -> Chi phí khác -> Thẻ)
+            if (
+                currentInput.classList.contains('main-expense-input') ||
+                currentInput.classList.contains('exp-name') ||
+                currentInput.classList.contains('exp-val')
+            ) {
+                const list = Array.from(
+                    document.querySelectorAll('#main-expense-grid .main-expense-input, #custom-expenses .exp-name, #custom-expenses .exp-val')
+                ).filter(el => !el.disabled);
+                const idx = list.indexOf(currentInput);
+                if (list.length > 1 && idx !== -1) {
+                    focusInputSmart(list[(idx + 1) % list.length]);
+                } else if (isMobileDevice) {
+                    closeNumpad();
+                }
+                return;
+            }
+
+            if (isMobileDevice) {
+                closeNumpad();
+            }
+        }
+
         function applyNumpadKey(key) {
             if (!activeNumpadInput) return;
             const input = activeNumpadInput;
+            if (input.disabled) {
+                closeNumpad();
+                return;
+            }
             const mode = input.getAttribute('data-numpad') || 'decimal';
 
+            // Phím "Xong" trên bàn phím app mobile hoạt động tương ứng với phím Enter
             if (key === 'DONE') {
-                closeNumpad();
+                handleSmartEnter(input);
                 return;
             }
 
@@ -982,8 +1121,12 @@
         function setupCustomNumpadEvents() {
             const pad = document.getElementById('custom-numpad');
             const clearBtn = document.getElementById('numpad-clear-all');
+            const hideBtn = document.getElementById('numpad-hide');
 
             pad.addEventListener('pointerdown', function(e) {
+                if (e.target && e.target.closest && e.target.closest('.np-key-done')) {
+                    return; // Giữ sự kiện click chuẩn cho nút Xong để iOS cho phép mở bàn phím chữ khi nhảy sang Tên khoản chi
+                }
                 e.preventDefault();
                 e.stopPropagation();
             });
@@ -994,8 +1137,25 @@
                 applyNumpadKey('CLEAR');
             });
 
+            if (hideBtn) {
+                hideBtn.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeNumpad();
+                });
+            }
+
             pad.querySelectorAll('.np-key').forEach(btn => {
                 const key = btn.getAttribute('data-key');
+
+                if (key === 'DONE') {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        applyNumpadKey('DONE');
+                    });
+                    return;
+                }
 
                 btn.addEventListener('pointerdown', function(e) {
                     e.preventDefault();
@@ -1083,20 +1243,90 @@
 
         function focusFirstSelectedNozzleStart() {
             if (isMobileDevice) return;
-            const firstStartInput = document.querySelector('#nozzles-container .nozzle-start');
-            if (firstStartInput) {
-                firstStartInput.focus();
+            const firstUnlocked = document.querySelector('#nozzles-container .nozzle-start:not(:disabled), #nozzles-container .nozzle-end:not(:disabled)');
+            if (firstUnlocked) {
+                firstUnlocked.focus();
             }
         }
 
-        function setupIncomingEnterNavigation() {
-            const incomingInput = document.getElementById('exp-incoming');
-            if (!incomingInput) return;
-            incomingInput.addEventListener('keydown', function(event) {
-                if (event.key === 'Enter') {
+        function setupGlobalEnterNavigation() {
+            document.addEventListener('keydown', function(event) {
+                if (event.key !== 'Enter') return;
+                const target = event.target;
+                if (!target || target.tagName !== 'INPUT') return;
+                if (
+                    target.classList.contains('fuel-price-input') ||
+                    target.id === 'shift-date' ||
+                    target.id === 'exp-incoming' ||
+                    target.classList.contains('nozzle-start') ||
+                    target.classList.contains('nozzle-end') ||
+                    target.classList.contains('nozzle-vol') ||
+                    target.classList.contains('main-expense-input') ||
+                    target.classList.contains('exp-name') ||
+                    target.classList.contains('exp-val')
+                ) {
                     event.preventDefault();
-                    focusFirstSelectedNozzleStart();
+                    handleSmartEnter(target);
                 }
+            });
+        }
+
+        // Khóa/mở các ô Số đầu - Số cuối - Lượng bán theo trạng thái SCADA và nhập liệu tay
+        function setNozzleFieldLocked(inputEl, labelEl, baseLabel, locked, isVol = false) {
+            if (!inputEl) return;
+            inputEl.disabled = locked;
+            inputEl.classList.toggle('input-locked', locked);
+            inputEl.classList.toggle('input-locked-muted', locked && !isVol && inputEl.value.trim() === '');
+            if (labelEl) {
+                labelEl.textContent = locked ? `${baseLabel} 🔒` : baseLabel;
+            }
+            if (locked && activeNumpadInput === inputEl) {
+                closeNumpad();
+            }
+            if (locked && document.activeElement === inputEl) {
+                inputEl.blur();
+            }
+        }
+
+        function applyNozzleLockStates() {
+            const anyScada = scadaLoaded.start || scadaLoaded.end;
+            document.querySelectorAll('#nozzles-container .nozzle-row').forEach(row => {
+                const startInput = row.querySelector('.nozzle-start');
+                const endInput = row.querySelector('.nozzle-end');
+                const volInput = row.querySelector('.nozzle-vol');
+                const startLabel = row.querySelector('.label-start');
+                const endLabel = row.querySelector('.label-end');
+                const volLabel = row.querySelector('.label-vol');
+
+                const isManualVol = row.getAttribute('data-manual-vol') === 'true';
+                const hasStart = startInput && startInput.value.trim() !== '';
+                const hasEnd = endInput && endInput.value.trim() !== '';
+                const hasVol = volInput && volInput.value.trim() !== '';
+
+                let lockStart = false;
+                let lockEnd = false;
+                let lockVol = false;
+
+                if (anyScada) {
+                    // Quy tắc 1 & 2: Đã dán SCADA đầu/cuối nào -> khóa ô tương ứng + khóa Lượng bán
+                    lockStart = scadaLoaded.start;
+                    lockEnd = scadaLoaded.end;
+                    lockVol = true;
+                } else if (isManualVol && hasVol) {
+                    // Quy tắc 4: Nhập trực tiếp Lượng bán -> khóa Số đầu & Số cuối
+                    lockStart = true;
+                    lockEnd = true;
+                    lockVol = false;
+                } else if (hasStart || hasEnd) {
+                    // Quy tắc 3: Nhập tay Số đầu/Số cuối -> khóa ô Lượng bán
+                    lockStart = false;
+                    lockEnd = false;
+                    lockVol = true;
+                }
+
+                setNozzleFieldLocked(startInput, startLabel, 'Số đầu', lockStart, false);
+                setNozzleFieldLocked(endInput, endLabel, 'Số cuối', lockEnd, false);
+                setNozzleFieldLocked(volInput, volLabel, 'Lượng bán (L)', lockVol, true);
             });
         }
 
@@ -1143,6 +1373,19 @@
             const dropEl = document.getElementById(`scada-drop-${type}`);
             const wrapEl = document.getElementById(`scada-wrap-${type}`);
 
+            // Đánh dấu đã dán/chọn ảnh SCADA -> khóa ngay ô nhập liệu tương ứng bên dưới
+            scadaSession[type]++;
+            scadaLoaded[type] = true;
+            document.querySelectorAll('#nozzles-container .nozzle-row').forEach(row => {
+                if (row.getAttribute('data-manual-vol') === 'true') {
+                    row.setAttribute('data-manual-vol', 'false');
+                    const volInput = row.querySelector('.nozzle-vol');
+                    if (volInput) volInput.value = '';
+                }
+            });
+            applyNozzleLockStates();
+            calculate();
+
             imgEl.onload = function() {
                 extractScada(type);
             };
@@ -1159,6 +1402,16 @@
             const dropEl = document.getElementById(`scada-drop-${type}`);
             if (dropEl) dropEl.classList.remove('hidden');
             document.getElementById(`scada-status-${type}`).textContent = '';
+
+            // Mở khóa & xóa dữ liệu ô tương ứng đã đọc từ ảnh SCADA vừa xóa
+            scadaSession[type]++;
+            scadaLoaded[type] = false;
+            scadaParsedMap[type] = {};
+            const targetClass = type === 'start' ? '.nozzle-start' : '.nozzle-end';
+            document.querySelectorAll(`#nozzles-container ${targetClass}`).forEach(input => {
+                input.value = '';
+            });
+            calculate();
         }
 
         function onScadaFileChange(event, type) {
@@ -1443,6 +1696,7 @@
 
             if (!imgEl.src || !imgEl.naturalWidth) return;
 
+            const mySession = scadaSession[type];
             const w = imgEl.naturalWidth;
             const h = imgEl.naturalHeight;
 
@@ -1454,6 +1708,7 @@
 
                 if (cardBoxes.length > 0) {
                     const cardResults = await Promise.all(cardBoxes.map((box) => readSingleBox(imgEl, box, w, h)));
+                    if (mySession !== scadaSession[type]) return;
                     for (const item of cardResults) {
                         if (item && item.code && item.value) {
                             parsedMap[item.code] = item.value;
@@ -1464,6 +1719,7 @@
                 if (!parsedMap['4206'] || Object.keys(parsedMap).length < 6) {
                     const gridBoxes = getFallbackGridBoxes(w, h);
                     const gridResults = await Promise.all(gridBoxes.map((box) => readSingleBox(imgEl, box, w, h)));
+                    if (mySession !== scadaSession[type]) return;
                     for (const item of gridResults) {
                         if (item && item.code && item.value && !parsedMap[item.code]) {
                             parsedMap[item.code] = item.value;
@@ -1471,7 +1727,9 @@
                     }
                 }
 
+                if (mySession !== scadaSession[type]) return;
                 const codes = Object.keys(parsedMap).sort();
+                scadaParsedMap[type] = parsedMap;
 
                 if (codes.length === 0) {
                     statusEl.textContent = 'Không tìm thấy mã vòi & số công tơ phù hợp.';
@@ -1499,6 +1757,7 @@
                     ? `Đã điền ${filledCount} vòi vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
                     : `Đã đọc ảnh nhưng chưa khớp vòi đang chọn.`;
             } catch (err) {
+                if (mySession !== scadaSession[type]) return;
                 statusEl.textContent = 'Lỗi nhận diện: ' + err.message;
             }
         }
@@ -1511,63 +1770,15 @@
 
             setupCustomNumpadEvents();
             setupAntiLongPressCopy();
+            setupGlobalEnterNavigation();
             configureNumpadInputs(document);
 
             updateNozzles();
             disableScrollOnInputs();
-            setupFuelPriceEnterNavigation();
-            setupMainExpenseEnterNavigation();
-            setupIncomingEnterNavigation();
 
             if (!isMobileDevice) {
                 setTimeout(focusFirstSelectedNozzleStart, 0);
             }
-        }
-
-        function setupFuelPriceEnterNavigation() {
-            const priceInputs = Array.from(document.querySelectorAll('.fuel-price-input'));
-            priceInputs.forEach((input, idx) => {
-                input.addEventListener('keydown', function(event) {
-                    if (event.key === 'Enter') {
-                        event.preventDefault();
-                        const nextIdx = (idx + 1) % priceInputs.length;
-                        priceInputs[nextIdx].focus();
-                    }
-                });
-            });
-        }
-
-        function setupNozzleEnterNavigation() {
-            const meterInputs = Array.from(document.querySelectorAll('#nozzles-container .nozzle-start, #nozzles-container .nozzle-end, #nozzles-container .nozzle-vol'));
-            meterInputs.forEach((input, idx) => {
-                input.addEventListener('keydown', function(event) {
-                    if (event.key === 'Enter') {
-                        event.preventDefault();
-                        if (idx < meterInputs.length - 1) {
-                            meterInputs[idx + 1].focus();
-                        }
-                    }
-                });
-            });
-        }
-
-        function setupMainExpenseEnterNavigation() {
-            const inputs = Array.from(document.querySelectorAll('.main-expense-input'));
-            inputs.forEach((input, idx) => {
-                input.addEventListener('keydown', function(event) {
-                    if (event.key === 'Enter') {
-                        event.preventDefault();
-                        if (idx < inputs.length - 1) {
-                            inputs[idx + 1].focus();
-                        } else {
-                            const emptyInput = inputs.find(el => el.value.trim() === '');
-                            if (emptyInput) {
-                                emptyInput.focus();
-                            }
-                        }
-                    }
-                });
-            });
         }
 
         function syncFuelPrices() {
@@ -1621,10 +1832,14 @@
                 if (cb.checked) {
                     const n = nozzleData[cb.value];
                     const t = fuelThemes[n.theme] || fuelThemes.blue;
+                    const code = String(4200 + Number(n.id));
                     const saved = savedValues[n.id] || { start: '', end: '', vol: '', manual: false };
+                    const startVal = (scadaLoaded.start && scadaParsedMap.start[code]) ? scadaParsedMap.start[code] : saved.start;
+                    const endVal = (scadaLoaded.end && scadaParsedMap.end[code]) ? scadaParsedMap.end[code] : saved.end;
+                    const isManual = (!scadaLoaded.start && !scadaLoaded.end) && saved.manual;
                     const displayTitle = `${n.shortName} - ${n.fuel}`;
                     html += `
-                        <div class="nozzle-row ${t.card} p-2.5 sm:p-3 rounded-xl border space-y-2" data-id="${n.id}" data-manual-vol="${saved.manual ? 'true' : 'false'}">
+                        <div class="nozzle-row ${t.card} p-2.5 sm:p-3 rounded-xl border space-y-2" data-id="${n.id}" data-manual-vol="${isManual ? 'true' : 'false'}">
                             <div class="flex justify-between items-center gap-2">
                                 <span class="font-bold text-[#07145c] text-xs sm:text-sm truncate">${n.shortName} - <span class="${t.fuelText}">${n.fuel}</span></span>
                                 <span class="nozzle-price-badge text-[11px] sm:text-xs font-bold ${t.badge} border px-1.5 sm:px-2 py-0.5 rounded shrink-0 tabular-nums">${n.price.toLocaleString('vi-VN')} đ/lít</span>
@@ -1633,20 +1848,20 @@
                             </div>
                             <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
                                 <div>
-                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số đầu</label>
-                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số đầu" placeholder="0" value="${saved.start}"
+                                    <label class="label-start block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số đầu</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số đầu" placeholder="0" value="${startVal}"
                                            class="nozzle-start tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none"
                                            oninput="onMeterInput(this)">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số cuối</label>
-                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số cuối" placeholder="0" value="${saved.end}"
+                                    <label class="label-end block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số cuối</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số cuối" placeholder="0" value="${endVal}"
                                            class="nozzle-end tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none"
                                            oninput="onMeterInput(this)">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Lượng bán (L)</label>
-                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Lượng bán (L)" placeholder="0.000" value="${saved.vol}"
+                                    <label class="label-vol block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Lượng bán (L)</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Lượng bán (L)" placeholder="0.000" value="${isManual ? saved.vol : ''}"
                                            class="nozzle-vol tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#f05a17] focus:outline-none font-bold ${t.volText}"
                                            oninput="onManualVolInput(this)">
                                 </div>
@@ -1658,7 +1873,6 @@
 
             container.innerHTML = html || '<p class="text-xs text-slate-400 italic text-center py-2">Chưa chọn vòi nào cho ca này.</p>';
             configureNumpadInputs(container);
-            setupNozzleEnterNavigation();
             calculate();
         }
 
@@ -1670,9 +1884,12 @@
 
         function onManualVolInput(inputEl) {
             const row = inputEl.closest('.nozzle-row');
-            row.setAttribute('data-manual-vol', 'true');
-            row.querySelector('.nozzle-start').value = '';
-            row.querySelector('.nozzle-end').value = '';
+            const hasVal = inputEl.value.trim() !== '';
+            row.setAttribute('data-manual-vol', hasVal ? 'true' : 'false');
+            if (hasVal) {
+                row.querySelector('.nozzle-start').value = '';
+                row.querySelector('.nozzle-end').value = '';
+            }
             calculate();
         }
 
@@ -1707,7 +1924,7 @@
             div.className = "custom-exp-item pt-1 space-y-1";
             div.innerHTML = `
                 <div class="flex items-center gap-1.5">
-                    <input type="text" data-text-input="true" inputmode="text" placeholder="Tên khoản chi..."
+                    <input type="text" data-text-input="true" inputmode="text" enterkeyhint="next" placeholder="Tên khoản chi..."
                            class="exp-name w-1/2 border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
                            oninput="calculate()">
                     <div class="w-1/2 flex items-center gap-1">
@@ -1726,35 +1943,10 @@
             configureNumpadInputs(div);
 
             const nameInput = div.querySelector('.exp-name');
-            const valInput = div.querySelector('.exp-val');
 
             // Khi chạm vào ô tên khoản chi -> đóng bàn phím số để hiện bàn phím văn bản chuẩn
             nameInput.addEventListener('focus', function() {
                 closeNumpad();
-            });
-
-            nameInput.addEventListener('keydown', function(event) {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    if (isMobileDevice) {
-                        nameInput.blur();
-                        openNumpadFor(valInput);
-                    } else {
-                        valInput.focus();
-                    }
-                }
-            });
-
-            valInput.addEventListener('keydown', function(event) {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    const totalNow = container.querySelectorAll('.custom-exp-item').length;
-                    if (totalNow < MAX_CUSTOM_EXPENSES) {
-                        addCustomExpenseField(true);
-                    } else {
-                        handleMaxCustomExpenseReached();
-                    }
-                }
             });
 
             if (focusName) {
@@ -1859,6 +2051,7 @@
             document.getElementById('final-amount').innerText = formatMoney(finalAmount);
 
             updatePrintData(totalRevenue, totalExpense, incomingExp, finalAmount, expDetails);
+            applyNozzleLockStates();
 
             return { totalRevenue, totalExpense, incomingExp, finalAmount, expDetails };
         }
