@@ -151,29 +151,29 @@
             border-radius: 6px;
         }
 
-        /* 1. Bàn phím số tùy chỉnh giao diện app */
+        /* 1. Bàn phím số tùy chỉnh giao diện app (tối ưu GPU, không dùng backdrop-filter gây khựng trên iOS) */
         #custom-numpad {
             position: fixed;
             left: 0;
             right: 0;
             bottom: 0;
             z-index: 9999;
-            background: rgba(232, 237, 245, 0.97);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
+            background: #e6ebf4;
             border-top-left-radius: 22px;
             border-top-right-radius: 22px;
-            box-shadow: 0 -8px 30px rgba(7, 20, 92, 0.16);
-            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            box-shadow: 0 -6px 24px rgba(7, 20, 92, 0.16);
+            border-top: 1px solid rgba(148, 163, 184, 0.45);
             padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-            transform: translateY(105%);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translate3d(0, 105%, 0);
+            transition: transform 0.14s ease-out;
+            will-change: transform;
             pointer-events: none;
             max-width: 520px;
             margin: 0 auto;
+            contain: layout style;
         }
         #custom-numpad.open {
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
             pointer-events: auto;
         }
         .numpad-grid {
@@ -191,17 +191,17 @@
             font-size: 22px;
             font-weight: 600;
             border-radius: 14px;
-            border: 1px solid rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(15, 23, 42, 0.07);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
             cursor: pointer;
-            transition: transform 0.06s ease, background-color 0.08s ease;
             -webkit-user-select: none;
             user-select: none;
             touch-action: manipulation;
         }
-        .np-key:active {
+        .np-key:active,
+        .np-key.np-pressed {
             transform: scale(0.95);
-            background: #e2e8f0;
+            background: #dbe3f0;
         }
         .np-key-back {
             grid-column: 4;
@@ -219,7 +219,8 @@
             border: none;
             box-shadow: 0 3px 10px rgba(36, 86, 167, 0.3);
         }
-        .np-key-done:active {
+        .np-key-done:active,
+        .np-key-done.np-pressed {
             background: #1a4182;
             transform: scale(0.96);
         }
@@ -262,9 +263,12 @@
             opacity: 1;
         }
 
-        /* Khoảng đệm khi bàn phím số mở để không che ô đang nhập */
-        body.numpad-open {
-            padding-bottom: 295px !important;
+        /* Khoảng đệm gọn ở cuối trang khi bàn phím số mở */
+        #numpad-spacer {
+            height: 0;
+        }
+        body.numpad-open #numpad-spacer {
+            height: 295px;
         }
 
         /* Safe area top cho PWA standalone trên iPhone */
@@ -458,7 +462,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 pt-3 border-t border-slate-200 md:divide-x md:divide-slate-200">
                         <!-- Ô SCADA ĐẦU -->
                         <div class="space-y-1.5 bg-slate-50/80 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-slate-200/80 md:border-0">
-                            <div class="flex items-center justify-between gap-2 min-h-[28px]">
+                            <div class="flex items-center justify-between gap-2 min-h-[32px]">
                                 <span class="text-xs font-extrabold text-[#07145c]">SCADA ĐẦU</span>
                                 <div id="scada-actions-start" class="flex items-center gap-1.5">
                                     <button type="button" onclick="pasteScadaFromClipboard('start')"
@@ -492,7 +496,7 @@
 
                         <!-- Ô SCADA CUỐI -->
                         <div class="space-y-1.5 bg-orange-50/40 md:bg-transparent p-2.5 md:p-0 md:pl-4 rounded-xl border border-orange-200/70 md:border-0">
-                            <div class="flex items-center justify-between gap-2 min-h-[28px]">
+                            <div class="flex items-center justify-between gap-2 min-h-[32px]">
                                 <span class="text-xs font-extrabold text-[#f05a17]">SCADA CUỐI</span>
                                 <div id="scada-actions-end" class="flex items-center gap-1.5">
                                     <button type="button" onclick="pasteScadaFromClipboard('end')"
@@ -712,6 +716,9 @@
 
     </div>
 
+    <!-- Khoảng đệm nhẹ khi bàn phím số mở trên mobile -->
+    <div id="numpad-spacer" class="no-print" aria-hidden="true"></div>
+
     <!-- Modal xem trước & Chia sẻ / In Phiếu Nộp Tiền cho iPhone Home Screen / Mobile -->
     <div id="receipt-modal" class="hidden fixed inset-0 z-[10001] bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5 sm:p-4 no-print"
          onclick="if (event.target === this) closeReceiptModal()">
@@ -872,9 +879,11 @@
             }, duration);
         }
 
+        // Cache Intl.NumberFormat 1 lần duy nhất để formatMoney chạy tức thì (~50x nhanh hơn trên iOS)
+        const vndFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+
         function formatMoney(amount) {
-            const rounded = Math.round(amount || 0);
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(rounded);
+            return vndFormatter.format(Math.round(amount || 0));
         }
 
         function parseNum(val) {
@@ -949,7 +958,9 @@
             calculate();
         }
 
-        // --- 1 & 2. Hệ thống Bàn Phím Số Tùy Chỉnh cho Mobile ---
+        // --- 1 & 2. Hệ thống Bàn Phím Số Tùy Chỉnh cho Mobile (0ms độ trễ, không kẹt focus/scroll trên iOS) ---
+        let lastTouchOpenTs = 0;
+
         function configureNumpadInputs(root = document) {
             const numInputs = root.querySelectorAll('input[data-numpad]');
             numInputs.forEach(input => {
@@ -957,15 +968,42 @@
                 input.dataset.numpadBound = '1';
 
                 if (isMobileDevice) {
-                    // Ngăn hoàn toàn bàn phím mặc định của iOS/Android bật lên
+                    // Ngăn hoàn toàn bàn phím hệ thống & form-assistant của iOS bật lên gây đơ
                     input.setAttribute('inputmode', 'none');
                     input.setAttribute('readonly', 'readonly');
+                    input.setAttribute('tabindex', '-1');
 
-                    input.addEventListener('click', function(e) {
+                    let touchStartX = 0;
+                    let touchStartY = 0;
+                    let touchMoved = false;
+
+                    input.addEventListener('touchstart', function(e) {
+                        if (input.disabled || !e.touches || e.touches.length !== 1) return;
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                        touchMoved = false;
+                    }, { passive: true });
+
+                    input.addEventListener('touchmove', function(e) {
+                        if (touchMoved || !e.touches || e.touches.length !== 1) return;
+                        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                        if (dx > 10 || dy > 10) touchMoved = true;
+                    }, { passive: true });
+
+                    input.addEventListener('touchend', function(e) {
+                        if (touchMoved || input.disabled) return;
+                        e.preventDefault(); // Chặn focus/ghost-click gây lag trên iOS
                         e.stopPropagation();
+                        lastTouchOpenTs = Date.now();
                         openNumpadFor(input);
-                    });
-                    input.addEventListener('focus', function() {
+                    }, { passive: false });
+
+                    // Fallback cho trình duyệt mobile/tablet dùng chuột hoặc click tổng hợp
+                    input.addEventListener('click', function(e) {
+                        if (Date.now() - lastTouchOpenTs < 350) return;
+                        e.preventDefault();
+                        e.stopPropagation();
                         openNumpadFor(input);
                     });
                 } else {
@@ -978,9 +1016,40 @@
             });
         }
 
+        function ensureInputAboveNumpad(input) {
+            if (!input) return;
+            const pad = document.getElementById('custom-numpad');
+            const padHeight = (pad && pad.offsetHeight) ? pad.offsetHeight : 280;
+            const rect = input.getBoundingClientRect();
+            const safeTop = 64;
+            const safeBottom = window.innerHeight - padHeight - 16;
+
+            // Chỉ cuộn khi ô thực sự bị che bởi bàn phím hoặc khuất mép trên; cuộn tức thì để tránh iOS khóa cảm ứng khi smooth-scroll
+            if (rect.bottom > safeBottom) {
+                const delta = rect.bottom - safeBottom + 18;
+                window.scrollTo({ top: window.scrollY + delta, behavior: 'auto' });
+            } else if (rect.top < safeTop) {
+                const delta = rect.top - safeTop - 12;
+                window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' });
+            }
+        }
+
         function openNumpadFor(input) {
             if (!isMobileDevice || !input || input.disabled) return;
             if (isBlockedByMeterError(input)) return;
+
+            const pad = document.getElementById('custom-numpad');
+            const wasOpen = pad.classList.contains('open');
+
+            // Đảm bảo không để ô text (Tên khoản chi) giữ bàn phím hệ thống khi chuyển sang ô số
+            if (document.activeElement && document.activeElement !== document.body && document.activeElement.tagName === 'INPUT') {
+                document.activeElement.blur();
+            }
+
+            if (activeNumpadInput === input && wasOpen) {
+                return;
+            }
+
             if (activeNumpadInput && activeNumpadInput !== input) {
                 activeNumpadInput.classList.remove('numpad-active');
             }
@@ -989,23 +1058,22 @@
 
             const mode = input.getAttribute('data-numpad') || 'decimal';
             const label = input.getAttribute('data-label') || 'Đang nhập số';
-            document.getElementById('numpad-field-label').textContent = label;
+            const labelEl = document.getElementById('numpad-field-label');
+            if (labelEl.textContent !== label) {
+                labelEl.textContent = label;
+            }
 
             const dotBtn = document.getElementById('np-key-dot');
             const k000Btn = document.getElementById('np-key-000');
             dotBtn.classList.toggle('np-key-disabled', mode !== 'decimal');
             k000Btn.classList.toggle('np-key-disabled', mode === 'date');
 
-            const pad = document.getElementById('custom-numpad');
-            pad.classList.add('open');
-            document.body.classList.add('numpad-open');
+            if (!wasOpen) {
+                document.body.classList.add('numpad-open');
+                pad.classList.add('open');
+            }
 
-            // Cuộn ô đang nhập lên vùng dễ nhìn phía trên bàn phím
-            setTimeout(() => {
-                if (activeNumpadInput === input) {
-                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 60);
+            ensureInputAboveNumpad(input);
         }
 
         function closeNumpad() {
@@ -1090,22 +1158,26 @@
                 : `⚠️ ${err.name}: Số cuối phải lớn hơn Số đầu! Vui lòng kiểm tra lại.`;
             showToast(msg, 3000);
             triggerShakeError(err.targetInput);
-            err.row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (!lockedByScada) {
-                if (isMobileDevice) {
+            if (isMobileDevice) {
+                if (!lockedByScada) {
                     if (activeNumpadInput !== err.targetInput) {
                         if (activeNumpadInput) activeNumpadInput.classList.remove('numpad-active');
                         activeNumpadInput = err.targetInput;
                         activeNumpadInput.classList.add('numpad-active');
                         document.getElementById('numpad-field-label').textContent = err.targetInput.getAttribute('data-label') || 'Đang nhập số';
-                        document.getElementById('custom-numpad').classList.add('open');
                         document.body.classList.add('numpad-open');
+                        document.getElementById('custom-numpad').classList.add('open');
                     }
+                    ensureInputAboveNumpad(err.targetInput);
                 } else {
-                    err.targetInput.focus();
+                    closeNumpad();
+                    err.row.scrollIntoView({ behavior: 'auto', block: 'center' });
                 }
             } else {
-                closeNumpad();
+                err.row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (!lockedByScada) {
+                    err.targetInput.focus();
+                }
             }
         }
 
@@ -1329,74 +1401,126 @@
             backspaceRepeatInterval = null;
         }
 
+        function isNextTargetTextInput(currentInput) {
+            if (!currentInput) return false;
+            if (
+                currentInput.classList.contains('main-expense-input') ||
+                currentInput.classList.contains('exp-name') ||
+                currentInput.classList.contains('exp-val')
+            ) {
+                const list = Array.from(
+                    document.querySelectorAll('#main-expense-grid .main-expense-input, #custom-expenses .exp-name, #custom-expenses .exp-val')
+                ).filter(el => !el.disabled);
+                const idx = list.indexOf(currentInput);
+                if (list.length > 1 && idx !== -1) {
+                    const nextEl = list[(idx + 1) % list.length];
+                    return nextEl && nextEl.getAttribute('data-text-input') === 'true';
+                }
+            }
+            return false;
+        }
+
         function setupCustomNumpadEvents() {
             const pad = document.getElementById('custom-numpad');
             const clearBtn = document.getElementById('numpad-clear-all');
             const hideBtn = document.getElementById('numpad-hide');
+            const hasTouch = 'ontouchstart' in window;
+            let lastKeyTouchTs = 0;
 
-            pad.addEventListener('pointerdown', function(e) {
-                if (e.target && e.target.closest && e.target.closest('.np-key-done')) {
-                    return; // Giữ sự kiện click chuẩn cho nút Xong để iOS cho phép mở bàn phím chữ khi nhảy sang Tên khoản chi
-                }
-                e.preventDefault();
-                e.stopPropagation();
-            });
+            const bindInstantTap = (el, onPress, options = {}) => {
+                if (!el) return;
+                const { holdBackspace = false, allowClickForTextFocus = false } = options;
 
-            clearBtn.addEventListener('pointerdown', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                applyNumpadKey('CLEAR');
-            });
-
-            if (hideBtn) {
-                hideBtn.addEventListener('pointerdown', function(e) {
+                const pressStart = (e, fromTouch) => {
+                    if (allowClickForTextFocus && isNextTargetTextInput(activeNumpadInput)) {
+                        // Nhường cho sự kiện click chuẩn để iOS cho phép mở bàn phím văn bản ở ô Tên khoản chi
+                        el.classList.add('np-pressed');
+                        return;
+                    }
+                    if (!fromTouch && Date.now() - lastKeyTouchTs < 400) return;
+                    if (fromTouch) lastKeyTouchTs = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
-                    closeNumpad();
-                });
-            }
+                    el.classList.add('np-pressed');
+                    onPress();
 
-            pad.querySelectorAll('.np-key').forEach(btn => {
-                const key = btn.getAttribute('data-key');
-
-                if (key === 'DONE') {
-                    btn.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        applyNumpadKey('DONE');
-                    });
-                    return;
-                }
-
-                btn.addEventListener('pointerdown', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    applyNumpadKey(key);
-
-                    if (key === 'BACK') {
+                    if (holdBackspace) {
                         stopBackspaceHold();
                         backspaceHoldTimer = setTimeout(() => {
                             backspaceRepeatInterval = setInterval(() => {
                                 applyNumpadKey('BACK');
-                            }, 75);
-                        }, 360);
+                            }, 70);
+                        }, 340);
                     }
-                });
+                };
 
-                if (key === 'BACK') {
-                    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evName => {
-                        btn.addEventListener(evName, stopBackspaceHold);
+                const pressEnd = () => {
+                    el.classList.remove('np-pressed');
+                    if (holdBackspace) stopBackspaceHold();
+                };
+
+                if (hasTouch) {
+                    el.addEventListener('touchstart', (e) => pressStart(e, true), { passive: false });
+                    el.addEventListener('touchend', pressEnd, { passive: true });
+                    el.addEventListener('touchcancel', pressEnd, { passive: true });
+                }
+                el.addEventListener('pointerdown', (e) => {
+                    if (hasTouch && e.pointerType === 'touch') return;
+                    pressStart(e, false);
+                });
+                el.addEventListener('pointerup', pressEnd);
+                el.addEventListener('pointerleave', pressEnd);
+                el.addEventListener('pointercancel', pressEnd);
+
+                if (allowClickForTextFocus) {
+                    el.addEventListener('click', (e) => {
+                        el.classList.remove('np-pressed');
+                        if (!isNextTargetTextInput(activeNumpadInput)) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onPress();
                     });
                 }
+            };
+
+            // Chặn chạm nền bàn phím lan xuống document gây đóng bàn phím
+            if (hasTouch) {
+                pad.addEventListener('touchstart', function(e) {
+                    if (e.target && e.target.closest && e.target.closest('.np-key-done') && isNextTargetTextInput(activeNumpadInput)) {
+                        return;
+                    }
+                    e.stopPropagation();
+                }, { passive: true });
+            }
+            pad.addEventListener('pointerdown', function(e) {
+                e.stopPropagation();
+            });
+
+            bindInstantTap(clearBtn, () => applyNumpadKey('CLEAR'));
+            bindInstantTap(hideBtn, () => closeNumpad());
+
+            pad.querySelectorAll('.np-key').forEach(btn => {
+                const key = btn.getAttribute('data-key');
+                bindInstantTap(btn, () => applyNumpadKey(key), {
+                    holdBackspace: key === 'BACK',
+                    allowClickForTextFocus: key === 'DONE'
+                });
             });
 
             // Chạm ra ngoài bàn phím hoặc vào ô văn bản -> đóng bàn phím số
-            document.addEventListener('pointerdown', function(e) {
+            const handleOutsideTap = (e) => {
                 if (!activeNumpadInput) return;
-                if (e.target.closest('#custom-numpad')) return;
-                if (e.target.matches && e.target.matches('input[data-numpad]')) return;
+                if (e.target && e.target.closest && e.target.closest('#custom-numpad')) return;
+                if (e.target && e.target.matches && e.target.matches('input[data-numpad]')) return;
+                const parentLabel = e.target && e.target.closest && e.target.closest('label');
+                if (parentLabel && parentLabel.querySelector('input[data-numpad]')) return;
                 closeNumpad();
-            });
+            };
+            if (hasTouch) {
+                document.addEventListener('touchstart', handleOutsideTap, { passive: true });
+            } else {
+                document.addEventListener('pointerdown', handleOutsideTap);
+            }
         }
 
         // --- 7. Ngăn menu nhấn giữ (contextmenu) trên mobile trừ ô nhập văn bản & ảnh phiếu nộp tiền ---
@@ -1503,14 +1627,22 @@
             });
         }
 
-        // Khóa/mở các ô Số đầu - Số cuối - Lượng bán theo trạng thái SCADA và nhập liệu tay
+        // Khóa/mở các ô Số đầu - Số cuối - Lượng bán (chỉ ghi DOM khi trạng thái thực sự thay đổi để tránh giật lag)
         function setNozzleFieldLocked(inputEl, labelEl, baseLabel, locked, isVol = false) {
             if (!inputEl) return;
-            inputEl.disabled = locked;
-            inputEl.classList.toggle('input-locked', locked);
-            inputEl.classList.toggle('input-locked-muted', locked && !isVol && inputEl.value.trim() === '');
+            if (inputEl.disabled !== locked) {
+                inputEl.disabled = locked;
+                inputEl.classList.toggle('input-locked', locked);
+            }
+            const shouldMute = locked && !isVol && inputEl.value.trim() === '';
+            if (inputEl.classList.contains('input-locked-muted') !== shouldMute) {
+                inputEl.classList.toggle('input-locked-muted', shouldMute);
+            }
             if (labelEl) {
-                labelEl.textContent = locked ? `${baseLabel} 🔒` : baseLabel;
+                const nextText = locked ? `${baseLabel} 🔒` : baseLabel;
+                if (labelEl.textContent !== nextText) {
+                    labelEl.textContent = nextText;
+                }
             }
             if (locked && activeNumpadInput === inputEl) {
                 closeNumpad();
@@ -2058,6 +2190,11 @@
             setupGlobalEnterNavigation();
             configureNumpadInputs(document);
 
+            window.addEventListener('beforeprint', function() {
+                const res = calculate();
+                updatePrintData(res.totalRevenue, res.totalExpense, res.incomingExp, res.finalAmount, res.expDetails);
+            });
+
             updateNozzles();
             disableScrollOnInputs();
 
@@ -2251,7 +2388,10 @@
         function setHintAmount(id, amount) {
             const el = document.getElementById(id);
             if (!el) return;
-            el.innerText = amount > 0 ? formatMoney(amount) : '0 đ';
+            const nextText = amount > 0 ? formatMoney(amount) : '0 đ';
+            if (el.textContent !== nextText) {
+                el.textContent = nextText;
+            }
             el.classList.toggle('text-slate-400', amount <= 0);
             el.classList.toggle('text-[#07145c]', amount > 0 && id !== 'hint-incoming');
         }
@@ -2371,15 +2511,20 @@
             const finalAmount = totalRevenue + incomingExp - totalExpense;
             const expDetails = { cardExp, qrExp, contractExp, debtExp, transferExp, bhtqExp, incomingExp, customExpensesList };
 
-            document.getElementById('total-revenue').innerText = formatMoney(totalRevenue);
-            document.getElementById('total-expense').innerText = formatMoney(totalExpense);
-            document.getElementById('final-amount').innerText = formatMoney(finalAmount);
+            const revText = formatMoney(totalRevenue);
+            const expText = formatMoney(totalExpense);
+            const finalText = formatMoney(finalAmount);
+            const revEl = document.getElementById('total-revenue');
+            const expEl = document.getElementById('total-expense');
+            const finalEl = document.getElementById('final-amount');
+            if (revEl.textContent !== revText) revEl.textContent = revText;
+            if (expEl.textContent !== expText) expEl.textContent = expText;
+            if (finalEl.textContent !== finalText) finalEl.textContent = finalText;
             const negWarnEl = document.getElementById('final-negative-warning');
             if (negWarnEl) {
                 negWarnEl.classList.toggle('hidden', Math.round(finalAmount) >= 0);
             }
 
-            updatePrintData(totalRevenue, totalExpense, incomingExp, finalAmount, expDetails);
             applyNozzleLockStates();
 
             return { totalRevenue, totalExpense, incomingExp, finalAmount, expDetails };
@@ -2843,6 +2988,8 @@
 
         function triggerDirectPrint() {
             closeReceiptModal();
+            const res = calculate();
+            updatePrintData(res.totalRevenue, res.totalExpense, res.incomingExp, res.finalAmount, res.expDetails);
             setTimeout(() => {
                 window.print();
             }, 120);
@@ -2850,7 +2997,8 @@
 
         function printReceipt() {
             closeNumpad();
-            calculate();
+            const res = calculate();
+            updatePrintData(res.totalRevenue, res.totalExpense, res.incomingExp, res.finalAmount, res.expDetails);
             const errors = getAllMeterErrors();
             if (errors.length > 0) {
                 alertMeterError(errors[0]);
