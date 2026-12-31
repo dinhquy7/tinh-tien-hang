@@ -2,10 +2,24 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tính Tiền Ca">
+    <meta name="application-name" content="Tính Tiền Ca">
+    <meta name="theme-color" content="#07145c">
+    <meta name="format-detection" content="telephone=no">
     <title>Tính Tiền Ca Xăng Dầu - Petrolimex</title>
+
+    <!-- App Icon & Home Screen Shortcut (tích hợp sẵn, chạy độc lập kể cả chỉ dùng 1 file HTML) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2307145c'/%3E%3Cpath d='M0 0h180L0 118z' fill='%23ffffff' fill-opacity='.09'/%3E%3Cpath d='M0 151h180v29H0z' fill='%23f05a17'/%3E%3Cpath d='M90 19l15 26a15 15 0 1 1-30 0z' fill='%23f05a17'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='54' fill='%23ffffff'%3EPLX%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAm0SURBVHhe7d3bixd1GMdx7zpQSKRu64FVXDzk5iF1TfOQJ9TMzDVrWdRM1LQDXXQiwuiiugjyooKomwyKIqK6yAqEiEgQggqCIMLrqCv/g6ln3ZHxt89855mZ5zvz/T7zeeB1U+7+1v29nf3Ob747vymzFz2eAMRu1sJTyS1zjiYIGqJ32+BjyY19h5Prph1E0BCv9KhMIacQNESpb/6Jq0dlBA3RoqPy1FmPTgo5haAhGnRUvmHGITbkFIKG4M1c4D4qZyFoCNr0eceT66e7j8pZCBqCREflm2ceYaN1QdAQnGlzj5U6KmchaAhG/4KTyU39j7ChSiFoCMKtA9WPylkIGlqlcVTOQtDQCu6ytQYEDY3LbibShqChMb6OylkIGhqRt5lIG4IGr4o2E2lD0OCNZDORNgQN6spsJtKGoBswOjySPLNhJ/v/rCm7mUgbgvZs/u0nk19HBpNLDw0ky4eOsn/GgqqbibQhaM9e37w5uTzWN+7DHcPsn4ldnc1E2hC0R8NLjyT/jvZfDZrsXjnK/tkYaV+21oCgPfpi94prYiYX9y0cX4Zwfz4mWpuJtCFoTw6veWBSzKkXN2xnPyYGIR6VsxC0B3QE/uPBeWzMhJYhsZ0gNnHZWgOC9uDNrRvZkLM+3bWK/dgQ+dxMpA1BK9u4/NCkE8E89Po09zlCEctROQtBKzt33zI2Xg69Ph3qCWJTm4m0IWhFrhPBPK9s2sp+rrY0vZlIG4JWQkdauhrIRetCyxN6vZr7nE1rYzORNgSt5O3t69lgJej1au5zNqXNzUTaELSCbSvGxCeCeWi5wn1u39reTKQNQSs4f/8QG2kZtFxp8gQxlM1E2hB0TcfX7mEDrYJev+YeQ1tIm4m0IegaFi85VulEMA8tW+h1bO6xNIR+2VoDgq6hzolgHlq+cI9VV6ibibQh6IroRJALUgMtY7jHrKILR+UsBF3Rj3sXszFq0DhBjPGytQYEXcETd+9mQ9REyxnusSVi2kykDUGXRNs+NU8EXWhZw30Nebp6VM5C0CW9v30tG58PtKzhvgZOrJuJtCHoEnyeCOah5Q33taRi30ykDUGXQL8PyEXnEy1v8n67xcJmIm0IWmjf6gNscE3oPUpb2kykDUELhRK0tc1E2hC0UNtBW91MpA1BC7UZ9InhHTgqCyFooTaDPrx0C/vkwWQIWghBxwFBCyHoOCBoIQQdBwQt1MZVwhSClkPQQnS1joutCbsW7mSfPJgMQZfAxdaElfP2sk8eTIagS6Bbd3HB+Taj/2H2yYPJEHQJ9JYSXHA+fX/vAvaJAx6CLqHKvevqemnNOvaJAx6CLqHq/evqGBoYYZ844CHokujtJLjwfDi7ZRn7pEE+BF1SU0fpf0b7kzkzD7BPGuRD0BXQnfe5CDU9dedG9gkDNwRdkc+lB5Ya1SHoGnz8BviXO5YkU2eMsU8WFEPQFaX3wDixYhMbZhVvrF/NPkkgh6Ar6L0z0brBPclPe6pfRfx9ZC72ayhB0CUU3ZlodGhbqbApZDr5wxJDD4IWKnNnosHZ+8eXIm9tWJV8s2vRNd67Z8V4xLhg4geCLoA7E8UFQTvgzkTxQdAM3JkoXgi6B+5MFDcEPQF3JrIBQf/P8tucdU2ng+7aG+p0QRRBa823538b98nnF5LnT3+c3HHXc+w3pYhrvvr6Z/ZjNBw59e7Eo+TPBx/9wH6sBH3tRbN262n2Y0PRqaC5uXDxz9JPkmt8Bk0k0W3f+xr7sS6Sfyxn3jnHfmxIOh90Oi+/+hn7DeK4xnfQA0uenHgk99AbbXIfz/HxOduCoDMjPQK5xnfQ5OkXzk48Wv6UWXr4Ouq3AUH3DMXCfaOyXNNE0ISWSkUjidD3urxpCJoZ+hHMfbNSrmkq6KE1z048ontcywT6f5KJYamRQtDMFC09XNNU0ESy9HCdG9CRt2joCM59bKiiD5pehkv/XN5mIjqa0Y9fClU6vZ8jyzVNBk3+uvT3xCPnD/cqDn0/iqbpv4sGE0GX2UxEcUvWn66X8lzTdAT0dRYNRZ9dNkiXGkVLrxBFH/S5734pfdlasv50nRy6po2jGi0riia79LC41EhFH3TVgIqWHzEFTUdc6dLD6lIj1dmgi06oYgqaSEKVRE9DP8G4x4gBgs6Z2IImkqVE0bj+3jHobNBFT36MQUtP9vKGTpa5zxuT4IOmLZ6uqRKQ5KTQdVLkmjaDJpKlR97EvNRIBRt09h4YrikbkCRmGteT65q2gyb0NZSdMpuzQhZk0L13JnJNUUD0Y5jO7vcfPCO+sEInT9znSrkmhKClu+fS6X2dOmZBBZ13Z6Kmp+jEyDUhBE0km47ScV1Eik0wQbvuTNTkSI5WrgklaCK5IhrTTjqJ1oOW3JmoyZEcrVwTStCSS+LpxHiJO0+rQUvvTNTU0Dqbe/xergklaMnROZ2QfqrU1UrQZe9M1MTQy13cY3NcE0IcRReNuJH+Yw5d40FXuTORz6Env+wZvmvaDlr6siQ3Fl7paCzoOncm0hg62aPYCEVMR+SqT6Br2g66zFKjdyycIDYSdN07E7mmjYBc02bQVZYavVNm6RUir0Fr3ZnINQj6ijpLjd6JeenhLWj6pmjdL841CPoKetyioYstkqulMS891IP2cb841yBo2VXB9OuiA41kYr16qBZ00Rvq1OGargct3beR3Wwl/WWAGJceKkH3bibS5pquB02PVzTc3hTJLwPEuAOvVtA+j8pZruly0JKlRt6mfatLj8pBl3mbs7pc09Wgqyw1ekn+QcS29CgdtGQzkTbXhBa09nDLBUJ/76KRLBm0Pk8oSgXd1tucuaaLQdO+i6KRHlk1jvQhEQXd9tucuaZrQftY+9ZZi4emMOgQ3ubMNV0L2terE5I9IHnLn5DkBh3S25y5pktBS3+ju8pJnPTSeehLDzbo0N7mzDVdCVq61KizuYgeq2hCX3pcE3Sob3Pmmq4ELVlqaOzBoJPJoqE1N/exIbgaNB0BQjoqA1QxBW8+CZZM4f4jQKwQNJiCoMEUBA2mIGgwBUGDKQgaTEHQYAqCBlMQNJiCoMEUBA2mIGgwBUGDKQgaTEHQYAqCBlMQNJiCoMEUBA2mIGgwBUGDKQgaTEHQYAqCBlMQNJiCoMEUBA2mIGgwBUGDKQgaTEHQYAqCBlMQNJgy5fJYXwJgBYIGUxA0mIKgwRQEDaYgaDAFQYMpCBpMQdBgCoIGUxA0mIKgwRQEDaYgaDAFQYMpCBpMQdBgCoIGUxA0mIKgwRQEDaYgaDAFQYMpCBpMQdBgCoIGUxA0mIKgwRQEDYb0Jf8BjYNHu9ewcDMAAAAASUVORK5CYII=">
+    <link rel="manifest" href="manifest.json">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
     <style>
         :root {
             --plx-navy: #07145c;
@@ -15,22 +29,88 @@
             --plx-bg: #f4f6fa;
         }
 
+        /* 7. Ngăn nhấn giữ bôi đen/copy văn bản tránh thao tác nhầm trên mobile */
+        html, body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Cho phép chọn/nhập văn bản bình thường cho ô tên khoản chi */
+        input[data-text-input="true"],
+        textarea {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            user-select: text !important;
+            -webkit-touch-callout: default !important;
+        }
+
+        /* Trên máy tính (chuột + bàn phím cứng) cho phép bôi đen trong ô nhập bình thường */
+        @media (hover: hover) and (pointer: fine) {
+            input {
+                -webkit-user-select: text;
+                -moz-user-select: text;
+                user-select: text;
+            }
+        }
+
         /* Ẩn mũi tên tăng giảm (spinner) của input number */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
         input[type=number] {
             -moz-appearance: textfield;
         }
 
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Highlight ô đang nhập liệu trên bàn phím số */
+        .numpad-active {
+            border-color: #2456a7 !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 2.5px rgba(36, 86, 167, 0.25) !important;
+        }
+
+        /* 3. Nút dán ảnh SCADA chỉ hiện trên mobile/tablet, ẩn trên Chrome máy tính */
+        .mobile-only-paste-btn {
+            display: none;
+        }
+        .desktop-only-drop {
+            display: block;
+        }
+        @media (hover: none), (pointer: coarse) {
+            .mobile-only-paste-btn {
+                display: inline-flex;
+            }
+            .desktop-only-drop {
+                display: none;
+            }
+        }
+        html.is-mobile .mobile-only-paste-btn {
+            display: inline-flex !important;
+        }
+        html.is-mobile .desktop-only-drop {
+            display: none !important;
+        }
+        html.is-desktop .mobile-only-paste-btn {
+            display: none !important;
+        }
+
         .scada-preview-box {
-            max-height: 200px;
+            max-height: 180px;
             overflow: auto;
             background: #07145c;
             border-radius: 10px;
-            padding: 6px;
+            padding: 5px;
         }
         .scada-preview-box img {
             width: 100%;
@@ -39,185 +119,382 @@
             border-radius: 6px;
         }
 
+        /* 1. Bàn phím số tùy chỉnh giao diện app */
+        #custom-numpad {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            background: rgba(232, 237, 245, 0.97);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            box-shadow: 0 -8px 30px rgba(7, 20, 92, 0.16);
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            transform: translateY(105%);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        #custom-numpad.open {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-rows: repeat(4, 52px);
+            gap: 8px;
+        }
+        .np-key {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #0b1633;
+            font-size: 22px;
+            font-weight: 600;
+            border-radius: 14px;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            cursor: pointer;
+            transition: transform 0.06s ease, background-color 0.08s ease;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .np-key:active {
+            transform: scale(0.95);
+            background: #e2e8f0;
+        }
+        .np-key-back {
+            grid-column: 4;
+            grid-row: 1 / span 2;
+            border-radius: 16px;
+        }
+        .np-key-done {
+            grid-column: 4;
+            grid-row: 3 / span 2;
+            background: #2456a7;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 18px;
+            border: none;
+            box-shadow: 0 3px 10px rgba(36, 86, 167, 0.3);
+        }
+        .np-key-done:active {
+            background: #1a4182;
+            transform: scale(0.96);
+        }
+        .np-key-disabled {
+            opacity: 0.4;
+        }
+
+        /* Toast thông báo mượt mà cho PWA */
+        #app-toast {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%) translateY(-120%);
+            z-index: 10000;
+            background: #07145c;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(7, 20, 92, 0.25);
+            border: 1px solid rgba(240, 90, 23, 0.6);
+            transition: transform 0.22s ease, opacity 0.22s ease;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #app-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Khoảng đệm khi bàn phím số mở để không che ô đang nhập */
+        body.numpad-open {
+            padding-bottom: 295px !important;
+        }
+
+        /* Safe area top cho PWA standalone trên iPhone */
+        body {
+            padding-top: calc(12px + env(safe-area-inset-top, 0px));
+            padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        }
+
         @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
             body * { visibility: hidden; }
             #print-section, #print-section * { visibility: visible; }
-            #print-section { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
-            .no-print { display: none !important; }
+            #print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 18px 22px;
+                display: block !important;
+            }
+            .no-print, #custom-numpad, #app-toast { display: none !important; }
         }
     </style>
 </head>
-<body class="bg-[#f4f6fa] text-[#07145c] min-h-screen py-6 px-4" onload="initApp()">
+<body class="bg-[#f4f6fa] text-[#07145c] min-h-screen px-2.5 sm:px-4 sm:py-5" onload="initApp()">
+
+    <!-- Toast thông báo -->
+    <div id="app-toast" role="status" aria-live="polite"></div>
+
     <div class="max-w-7xl mx-auto">
-        
-        <!-- Tiêu đề lớn ở trên & Mục đơn giá gọn gàng nằm ngay dưới -->
-        <div class="text-center mb-6 no-print space-y-2">
-            <div class="inline-flex items-center justify-center gap-2">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#07145c] text-white font-black text-xs shadow-sm border-b-4 border-[#f05a17]">PLX</span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#07145c]">
-                    TÍNH TIỀN CA XĂNG DẦU
-                </h1>
+
+        <!-- 5. Tiêu đề + Icon Logo app (Click để làm mới trang / xóa trắng dữ liệu ca mới) & Thanh đơn giá gọn gàng -->
+        <div class="text-center mb-3 sm:mb-5 no-print space-y-2">
+            <div class="flex justify-center">
+                <button type="button" id="app-reset-btn" onclick="resetForNewShift()"
+                        title="Nhấn để làm mới trang, xóa trắng dữ liệu cho ca mới"
+                        class="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-2.5 py-1 rounded-xl hover:bg-white/70 active:scale-95 transition cursor-pointer">
+                    <!-- Icon Logo App Petrolimex -->
+                    <span class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm overflow-hidden shrink-0">
+                        <svg viewBox="0 0 180 180" class="w-full h-full" aria-hidden="true">
+                            <rect width="180" height="180" rx="34" fill="#07145c"/>
+                            <path d="M0 0h180L0 118z" fill="#ffffff" fill-opacity="0.09"/>
+                            <path d="M0 151h180v29H0z" fill="#f05a17"/>
+                            <path d="M90 19l15 26a15 15 0 1 1-30 0z" fill="#f05a17"/>
+                            <text x="90" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="54" fill="#ffffff">PLX</text>
+                        </svg>
+                    </span>
+                    <div class="text-left">
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#07145c] leading-tight">
+                            TÍNH TIỀN CA XĂNG DẦU
+                        </h1>
+                        <div class="text-[10px] text-slate-400 font-medium leading-none mt-0.5 hidden sm:block">
+                            Nhấn vào logo để tạo ca mới
+                        </div>
+                    </div>
+                </button>
             </div>
 
-            <div>
-                <div class="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white px-3.5 py-2 rounded-xl shadow-sm border border-slate-200" id="fuel-price-bar">
-                    <div class="flex flex-col items-start pr-1">
+            <!-- Thanh đơn giá tối ưu gọn cho mobile & desktop -->
+            <div class="flex justify-center">
+                <div class="w-full sm:w-auto inline-flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-1.5 sm:gap-2 bg-white px-2.5 sm:px-3.5 py-2 rounded-xl shadow-sm border border-slate-200" id="fuel-price-bar">
+                    <div class="flex items-center justify-between sm:flex-col sm:items-start sm:pr-1">
                         <span class="text-[11px] font-bold text-[#07145c] leading-none">Đơn giá (đ/lít)</span>
-                        <span class="text-[9px] italic text-slate-400 mt-0.5 leading-none">Cập nhật: 24/12/2026</span>
+                        <span class="text-[10px] italic text-slate-400 leading-none sm:mt-0.5">24/12/2026</span>
                     </div>
 
-                    <!-- Xăng E10-95III: Đỏ -->
-                    <label class="flex items-center gap-1.5 bg-red-50 border border-red-200 px-2 py-1 rounded-lg text-[11px] font-bold text-red-700">
-                        <span>Xăng E10-95III</span>
-                        <input type="number" id="price-e10" value="18630" class="fuel-price-input w-20 border border-red-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right" oninput="syncFuelPrices()">
-                    </label>
+                    <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2">
+                        <!-- Xăng E10-95III: Đỏ -->
+                        <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-red-50 border border-red-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-red-700">
+                            <span class="truncate">E10-95III</span>
+                            <input type="text" data-numpad="int" data-label="Đơn giá E10-95III" id="price-e10" value="18630"
+                                   class="fuel-price-input tabular-nums w-full sm:w-20 border border-red-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right"
+                                   oninput="syncFuelPrices()">
+                        </label>
 
-                    <!-- Dầu mới: Xanh ngọc -->
-                    <label class="flex items-center gap-1.5 bg-teal-50 border border-teal-200 px-2 py-1 rounded-lg text-[11px] font-bold text-teal-700">
-                        <span>Dầu mới</span>
-                        <input type="number" id="price-new-oil" value="24450" class="fuel-price-input w-20 border border-teal-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right" oninput="syncFuelPrices()">
-                    </label>
+                        <!-- Dầu mới: Xanh ngọc -->
+                        <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-teal-50 border border-teal-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-teal-700">
+                            <span class="truncate">Dầu mới</span>
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu mới" id="price-new-oil" value="24450"
+                                   class="fuel-price-input tabular-nums w-full sm:w-20 border border-teal-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right"
+                                   oninput="syncFuelPrices()">
+                        </label>
 
-                    <!-- Dầu cũ: Xanh dương đậm -->
-                    <label class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg text-[11px] font-bold text-blue-800">
-                        <span>Dầu cũ</span>
-                        <input type="number" id="price-old-oil" value="22350" class="fuel-price-input w-20 border border-blue-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right" oninput="syncFuelPrices()">
-                    </label>
+                        <!-- Dầu cũ: Xanh dương đậm -->
+                        <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-blue-50 border border-blue-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-blue-800">
+                            <span class="truncate">Dầu cũ</span>
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu cũ" id="price-old-oil" value="22350"
+                                   class="fuel-price-input tabular-nums w-full sm:w-20 border border-blue-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right"
+                                   oninput="syncFuelPrices()">
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Bố cục lưới 2 cột chính -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-            
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 no-print">
+
             <!-- CỘT TRÁI (Chiếm 7 phần): Ca trực & Nhập công tơ -->
-            <div class="lg:col-span-7 space-y-4 flex flex-col">
-                
+            <div class="lg:col-span-7 space-y-3 sm:space-y-4 flex flex-col">
+
                 <!-- Ca trực + 2 ô SCADA ĐẦU / CUỐI -->
-                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-200 space-y-4">
-                    <div class="flex justify-between items-center border-b border-slate-200 pb-3 gap-3">
-                        <h2 class="font-extrabold text-[#07145c] text-sm sm:text-base whitespace-nowrap flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#f05a17] inline-block"></span>
-                            <span>Ca trực</span>
-                        </h2>
-                        
-                        <!-- Tiền (+): Ca trước giao/ Mượn tiền lẻ/ Khách trả nợ -->
-                        <div class="flex-1 max-w-sm">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Tiền (+): Ca trước giao/ Mượn tiền lẻ/ Khách trả nợ</label>
-                            <div class="relative">
-                                <input type="number" id="exp-incoming" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                <span id="hint-incoming" class="absolute right-2 top-1 text-[10px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                <div class="bg-white rounded-2xl shadow-sm p-3 sm:p-5 border border-slate-200 space-y-3 sm:space-y-4">
+                    <!-- Header Ca trực: Xếp gọn 2 hàng trên mobile (hết lỗi chồng chữ), 1 hàng trên desktop -->
+                    <div class="border-b border-slate-200 pb-3 space-y-2.5 sm:space-y-0 sm:flex sm:justify-between sm:items-end sm:gap-3">
+                        <div class="flex items-center justify-between gap-2 sm:contents">
+                            <h2 class="font-extrabold text-[#07145c] text-sm sm:text-base whitespace-nowrap flex items-center gap-1.5 sm:self-center">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#f05a17] inline-block shrink-0"></span>
+                                <span>Ca trực</span>
+                            </h2>
+
+                            <!-- Ngày trực nằm gọn góc phải trên mobile, cuối hàng trên desktop -->
+                            <div class="w-36 sm:order-3 shrink-0">
+                                <label class="hidden sm:block text-[10px] font-semibold text-slate-600 mb-0.5">Ngày trực</label>
+                                <div class="relative flex items-center">
+                                    <input type="text" data-numpad="date" data-label="Ngày trực (dd/mm/yyyy)" id="shift-date" placeholder="dd/mm/yyyy" maxlength="10"
+                                           class="tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-1.5 sm:py-1 pr-7 text-xs bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition font-bold text-[#07145c]"
+                                           oninput="handleShiftDateInput(this)">
+                                    <button type="button" onclick="openNativeDatePicker()" title="Chọn trên lịch"
+                                            class="absolute right-1.5 text-[#07145c] hover:text-[#f05a17] text-sm leading-none p-0.5">📅</button>
+                                    <input type="date" id="shift-date-picker" class="sr-only" onchange="onNativeDatePicked(this)">
+                                </div>
                             </div>
                         </div>
 
-                        <div class="w-36">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ngày trực (dd/mm/yyyy)</label>
-                            <div class="relative flex items-center">
-                                <input type="text" id="shift-date" placeholder="dd/mm/yyyy" maxlength="10" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 pr-7 text-xs bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition font-semibold text-[#07145c]" oninput="handleShiftDateInput(this)">
-                                <button type="button" onclick="openNativeDatePicker()" title="Chọn trên lịch" class="absolute right-1.5 text-[#07145c] hover:text-[#f05a17] text-xs">📅</button>
-                                <input type="date" id="shift-date-picker" class="sr-only" onchange="onNativeDatePicked(this)">
+                        <!-- Tiền (+): Ca trước giao / Mượn tiền lẻ / Khách trả nợ -->
+                        <div class="w-full sm:flex-1 sm:max-w-sm sm:order-2">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <label class="text-[11px] sm:text-[10px] font-semibold text-slate-600 truncate">Tiền (+): Ca trước giao / Mượn lẻ / Trả nợ</label>
+                                <span id="hint-incoming" class="text-[11px] text-emerald-700 font-bold shrink-0 tabular-nums">0 đ</span>
                             </div>
+                            <input type="text" data-numpad="decimal" data-label="Tiền (+) thêm (x1.000đ)" id="exp-incoming" placeholder="0 (nhập 100 = 100k)"
+                                   class="tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-1.5 sm:py-1 text-sm sm:text-xs bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                   oninput="calculate()">
                         </div>
                     </div>
 
+                    <!-- 4. Chọn vòi nhận trong ca (Đã xóa mã (4201)... cho gọn trên mobile) -->
                     <div>
-                        <label class="block text-xs font-bold text-[#07145c] mb-2">Chọn các vòi nhận trong ca này</label>
-                        <div class="grid grid-cols-3 gap-2" id="nozzle-checkboxes">
-                            <label class="flex items-center space-x-2 bg-blue-50/70 p-2.5 rounded-xl border border-blue-200 cursor-pointer hover:border-blue-500 transition">
-                                <input type="checkbox" value="1" checked onchange="updateNozzles()" class="w-4 h-4 accent-blue-700 rounded">
-                                <span class="text-xs font-bold text-blue-900">Vòi 1 (4201)</span>
+                        <label class="block text-xs font-bold text-[#07145c] mb-1.5">Chọn vòi nhận trong ca</label>
+                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2" id="nozzle-checkboxes">
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-blue-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-blue-200 cursor-pointer hover:border-blue-500 transition">
+                                <input type="checkbox" value="1" checked onchange="updateNozzles()" class="w-4 h-4 accent-blue-700 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-blue-900">Vòi 1</div>
+                                    <div class="text-[10px] text-blue-700/80 font-medium truncate">Dầu cũ</div>
+                                </div>
                             </label>
-                            <label class="flex items-center space-x-2 bg-red-50/70 p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
-                                <input type="checkbox" value="2" checked onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded">
-                                <span class="text-xs font-bold text-red-800">Vòi 2 (4202)</span>
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-red-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
+                                <input type="checkbox" value="2" checked onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-red-800">Vòi 2</div>
+                                    <div class="text-[10px] text-red-600/80 font-medium truncate">E10-95III</div>
+                                </div>
                             </label>
-                            <label class="flex items-center space-x-2 bg-red-50/70 p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
-                                <input type="checkbox" value="3" onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded">
-                                <span class="text-xs font-bold text-red-800">Vòi 3 (4203)</span>
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-red-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
+                                <input type="checkbox" value="3" onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-red-800">Vòi 3</div>
+                                    <div class="text-[10px] text-red-600/80 font-medium truncate">E10-95III</div>
+                                </div>
                             </label>
-                            <label class="flex items-center space-x-2 bg-teal-50/70 p-2.5 rounded-xl border border-teal-200 cursor-pointer hover:border-teal-600 transition">
-                                <input type="checkbox" value="4" onchange="updateNozzles()" class="w-4 h-4 accent-teal-600 rounded">
-                                <span class="text-xs font-bold text-teal-800">Vòi 4 (4204)</span>
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-teal-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-teal-200 cursor-pointer hover:border-teal-600 transition">
+                                <input type="checkbox" value="4" onchange="updateNozzles()" class="w-4 h-4 accent-teal-600 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-teal-800">Vòi 4</div>
+                                    <div class="text-[10px] text-teal-700/80 font-medium truncate">Dầu mới</div>
+                                </div>
                             </label>
-                            <label class="flex items-center space-x-2 bg-red-50/70 p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
-                                <input type="checkbox" value="5" onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded">
-                                <span class="text-xs font-bold text-red-800">Vòi 5 (4205)</span>
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-red-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-red-200 cursor-pointer hover:border-red-500 transition">
+                                <input type="checkbox" value="5" onchange="updateNozzles()" class="w-4 h-4 accent-red-600 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-red-800">Vòi 5</div>
+                                    <div class="text-[10px] text-red-600/80 font-medium truncate">E10-95III</div>
+                                </div>
                             </label>
-                            <label class="flex items-center space-x-2 bg-teal-50/70 p-2.5 rounded-xl border border-teal-200 cursor-pointer hover:border-teal-600 transition">
-                                <input type="checkbox" value="6" onchange="updateNozzles()" class="w-4 h-4 accent-teal-600 rounded">
-                                <span class="text-xs font-bold text-teal-800">Vòi 6 (4206)</span>
+                            <label class="flex items-center gap-1.5 sm:gap-2 bg-teal-50/70 px-2 py-2 sm:p-2.5 rounded-xl border border-teal-200 cursor-pointer hover:border-teal-600 transition">
+                                <input type="checkbox" value="6" onchange="updateNozzles()" class="w-4 h-4 accent-teal-600 rounded shrink-0">
+                                <div class="leading-tight min-w-0">
+                                    <div class="text-xs font-bold text-teal-800">Vòi 6</div>
+                                    <div class="text-[10px] text-teal-700/80 font-medium truncate">Dầu mới</div>
+                                </div>
                             </label>
                         </div>
                     </div>
 
-                    <!-- 2 ô SCADA ĐẦU / CUỐI -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-200 md:divide-x md:divide-slate-200">
+                    <!-- 3. 2 ô SCADA ĐẦU / CUỐI (Mobile có thêm nút Dán ảnh, Desktop giữ Ctrl+V) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 pt-3 border-t border-slate-200 md:divide-x md:divide-slate-200">
                         <!-- Ô SCADA ĐẦU -->
-                        <div class="space-y-2">
+                        <div class="space-y-1.5 bg-slate-50/80 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-slate-200/80 md:border-0">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-[#07145c]">SCADA số công tơ ĐẦU</span>
-                                <label class="text-[11px] font-bold bg-[#07145c] hover:bg-[#050f46] text-white px-2.5 py-1 rounded-lg cursor-pointer transition">
-                                    Chọn ảnh
-                                    <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'start')">
-                                </label>
+                                <span class="text-xs font-extrabold text-[#07145c]">SCADA ĐẦU</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="pasteScadaFromClipboard('start')"
+                                            class="mobile-only-paste-btn items-center gap-1 text-[11px] font-bold bg-white border border-[#07145c] text-[#07145c] active:bg-blue-50 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                        <span>📋 Dán ảnh</span>
+                                    </button>
+                                    <label class="inline-flex items-center text-[11px] font-bold bg-[#07145c] hover:bg-[#050f46] active:scale-95 text-white px-2.5 py-1.5 sm:py-1 rounded-lg cursor-pointer transition">
+                                        Chọn ảnh
+                                        <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'start')">
+                                    </label>
+                                </div>
                             </div>
 
                             <div id="scada-drop-start" tabindex="0" onclick="this.focus()" onpaste="handleScadaPaste(event, 'start')"
-                                 class="border-2 border-dashed border-[#07145c]/30 focus:border-[#f05a17] focus:outline-none rounded-xl p-3 text-center bg-[#f8f9fc] cursor-pointer transition">
+                                 class="desktop-only-drop border-2 border-dashed border-[#07145c]/30 focus:border-[#f05a17] focus:outline-none rounded-xl p-3 text-center bg-[#f8f9fc] cursor-pointer transition">
                                 <div class="text-[11px] text-slate-600">Click vào đây rồi nhấn <b>Ctrl + V</b> để dán ảnh</div>
                             </div>
 
                             <div id="scada-wrap-start" class="hidden space-y-1.5">
                                 <div class="scada-preview-box">
-                                    <img id="scada-img-start" src="" alt="SCADA số công tơ ĐẦU">
+                                    <img id="scada-img-start" src="" alt="SCADA ĐẦU">
                                 </div>
                                 <div class="flex justify-end">
-                                    <button type="button" onclick="resetScada('start')" class="text-[10px] text-[#f05a17] hover:underline font-bold">Xóa ảnh</button>
+                                    <button type="button" onclick="resetScada('start')" class="text-[11px] text-[#f05a17] hover:underline font-bold">Xóa ảnh</button>
                                 </div>
                             </div>
 
-                            <div id="scada-status-start" class="text-[11px] font-semibold text-[#07145c] min-h-[16px]"></div>
+                            <div id="scada-status-start" class="text-[11px] font-semibold text-[#07145c] empty:hidden"></div>
                         </div>
 
                         <!-- Ô SCADA CUỐI -->
-                        <div class="space-y-2 md:pl-4">
+                        <div class="space-y-1.5 bg-orange-50/40 md:bg-transparent p-2.5 md:p-0 md:pl-4 rounded-xl border border-orange-200/70 md:border-0">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-[#f05a17]">SCADA số công tơ CUỐI</span>
-                                <label class="text-[11px] font-bold bg-[#f05a17] hover:bg-[#d84b0d] text-white px-2.5 py-1 rounded-lg cursor-pointer transition">
-                                    Chọn ảnh
-                                    <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'end')">
-                                </label>
+                                <span class="text-xs font-extrabold text-[#f05a17]">SCADA CUỐI</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="pasteScadaFromClipboard('end')"
+                                            class="mobile-only-paste-btn items-center gap-1 text-[11px] font-bold bg-white border border-[#f05a17] text-[#f05a17] active:bg-orange-50 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                        <span>📋 Dán ảnh</span>
+                                    </button>
+                                    <label class="inline-flex items-center text-[11px] font-bold bg-[#f05a17] hover:bg-[#d84b0d] active:scale-95 text-white px-2.5 py-1.5 sm:py-1 rounded-lg cursor-pointer transition">
+                                        Chọn ảnh
+                                        <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'end')">
+                                    </label>
+                                </div>
                             </div>
 
                             <div id="scada-drop-end" tabindex="0" onclick="this.focus()" onpaste="handleScadaPaste(event, 'end')"
-                                 class="border-2 border-dashed border-[#f05a17]/40 focus:border-[#07145c] focus:outline-none rounded-xl p-3 text-center bg-[#f8f9fc] cursor-pointer transition">
+                                 class="desktop-only-drop border-2 border-dashed border-[#f05a17]/40 focus:border-[#07145c] focus:outline-none rounded-xl p-3 text-center bg-[#f8f9fc] cursor-pointer transition">
                                 <div class="text-[11px] text-slate-600">Click vào đây rồi nhấn <b>Ctrl + V</b> để dán ảnh</div>
                             </div>
 
                             <div id="scada-wrap-end" class="hidden space-y-1.5">
                                 <div class="scada-preview-box">
-                                    <img id="scada-img-end" src="" alt="SCADA số công tơ CUỐI">
+                                    <img id="scada-img-end" src="" alt="SCADA CUỐI">
                                 </div>
                                 <div class="flex justify-end">
-                                    <button type="button" onclick="resetScada('end')" class="text-[10px] text-[#f05a17] hover:underline font-bold">Xóa ảnh</button>
+                                    <button type="button" onclick="resetScada('end')" class="text-[11px] text-[#f05a17] hover:underline font-bold">Xóa ảnh</button>
                                 </div>
                             </div>
 
-                            <div id="scada-status-end" class="text-[11px] font-semibold text-[#f05a17] min-h-[16px]"></div>
+                            <div id="scada-status-end" class="text-[11px] font-semibold text-[#f05a17] empty:hidden"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Nhập số đầu - cuối các vòi -->
-                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-200">
-                    <div class="flex justify-between items-center mb-3">
+                <div class="bg-white rounded-2xl shadow-sm p-3 sm:p-5 border border-slate-200">
+                    <div class="flex justify-between items-center mb-2.5 sm:mb-3">
                         <h2 class="font-extrabold text-[#07145c] text-sm flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#07145c] inline-block"></span>
-                            <span>Nhập Số Công Tơ Đầu - Cuối Ca</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#07145c] inline-block shrink-0"></span>
+                            <span>Số Công Tơ</span>
                         </h2>
-                        <span class="text-[10px] text-slate-500">Có thể nhập trực tiếp <b>Lượng bán (L)</b></span>
+                        <span class="text-[10px] text-slate-500">Hoặc nhập thẳng <b>Lượng bán</b></span>
                     </div>
-                    <div id="nozzles-container" class="space-y-3">
+                    <div id="nozzles-container" class="space-y-2.5 sm:space-y-3">
                         <!-- Render bằng JS -->
                     </div>
                 </div>
@@ -225,96 +502,111 @@
             </div>
 
             <!-- CỘT PHẢI (Chiếm 5 phần): Chi phí & Tổng kết bảng tiền -->
-            <div class="lg:col-span-5 space-y-4 flex flex-col">
-                
+            <div class="lg:col-span-5 space-y-3 sm:space-y-4 flex flex-col">
+
                 <!-- Chi phí chi tiết từng mục -->
-                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-200 space-y-3 flex flex-col justify-between flex-1">
+                <div class="bg-white rounded-2xl shadow-sm p-3 sm:p-5 border border-slate-200 space-y-3 flex flex-col justify-between flex-1">
                     <div>
-                        <div class="flex justify-between items-center mb-3">
-                            <h2 class="font-extrabold text-[#07145c] text-sm">💸 Chi phí (Thẻ, QR, Hợp đồng, Nợ...)</h2>
-                            <span class="text-[10px] text-[#f05a17] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded font-bold">💡 Nhập 100 = 100k</span>
+                        <div class="flex justify-between items-center mb-2.5 sm:mb-3">
+                            <h2 class="font-extrabold text-[#07145c] text-sm">💸 Chi phí ca</h2>
+                            <span class="text-[10px] text-[#f05a17] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded font-bold">💡 100 = 100k</span>
                         </div>
-                        
-                        <div class="grid grid-cols-2 gap-3" id="main-expense-grid">
+
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3" id="main-expense-grid">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Thẻ ngân hàng</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-card" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-card" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">Thẻ ngân hàng</label>
+                                    <span id="hint-card" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="Thẻ ngân hàng (x1.000đ)" id="exp-card" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">QR Code tĩnh</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-qr" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-qr" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">QR code tĩnh</label>
+                                    <span id="hint-qr" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="QR code tĩnh (x1.000đ)" id="exp-qr" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hợp đồng</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-contract" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-contract" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">Hợp đồng</label>
+                                    <span id="hint-contract" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="Hợp đồng (x1.000đ)" id="exp-contract" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nợ khách hàng</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-debt" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-debt" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">Nợ khách hàng</label>
+                                    <span id="hint-debt" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="Nợ khách hàng (x1.000đ)" id="exp-debt" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Chuyển khoản cá nhân</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-transfer" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-transfer" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">CK cá nhân</label>
+                                    <span id="hint-transfer" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="Chuyển khoản cá nhân (x1.000đ)" id="exp-transfer" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">BHTQ</label>
-                                <div class="relative">
-                                    <input type="number" id="exp-bhtq" placeholder="0" class="main-expense-input w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                                    <span id="hint-bhtq" class="absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label class="text-[11px] font-semibold text-slate-700 truncate">BHTQ</label>
+                                    <span id="hint-bhtq" class="text-[10px] text-slate-400 font-semibold shrink-0 tabular-nums">0 đ</span>
                                 </div>
+                                <input type="text" data-numpad="decimal" data-label="BHTQ (x1.000đ)" id="exp-bhtq" placeholder="0"
+                                       class="main-expense-input tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                                       oninput="calculate()">
                             </div>
                         </div>
 
-                        <div id="custom-expenses" class="space-y-2 pt-2 border-t border-slate-100 mt-3"></div>
+                        <div id="custom-expenses" class="space-y-2 pt-2 border-t border-slate-100 mt-3 empty:hidden"></div>
                     </div>
 
-                    <button type="button" onclick="addCustomExpenseField(true)" class="text-xs font-bold text-[#f05a17] hover:text-[#d84b0d] flex items-center space-x-1 pt-2">
-                        <span>➕ Thêm mục chi phí khác</span>
+                    <button type="button" onclick="addCustomExpenseField(true)"
+                            class="text-xs font-bold text-[#f05a17] hover:text-[#d84b0d] active:scale-95 flex items-center gap-1 pt-1 self-start transition">
+                        <span>➕ Thêm khoản chi khác</span>
                     </button>
                 </div>
 
                 <!-- Kết quả tổng kết -->
-                <div class="bg-gradient-to-br from-[#07145c] via-[#0c1f80] to-[#13299c] text-white rounded-2xl shadow-lg p-5 space-y-4 border-b-4 border-[#f05a17]">
-                    <h2 class="font-bold text-orange-300 text-sm uppercase tracking-wider">Tổng Kết Ca Trực</h2>
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between">
-                            <span class="text-blue-200">Tổng doanh thu bán hàng:</span>
-                            <span id="total-revenue" class="font-semibold text-base">0 VNĐ</span>
+                <div class="bg-gradient-to-br from-[#07145c] via-[#0c1f80] to-[#13299c] text-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 sm:space-y-4 border-b-4 border-[#f05a17]">
+                    <h2 class="font-bold text-orange-300 text-xs sm:text-sm uppercase tracking-wider">Tổng Kết Ca Trực</h2>
+                    <div class="space-y-2 text-sm tabular-nums">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-blue-200">Tổng doanh thu:</span>
+                            <span id="total-revenue" class="font-semibold text-base">0 ₫</span>
                         </div>
-                        <div class="flex justify-between" id="row-incoming-display" style="display:none;">
-                            <span class="text-blue-200">Tiền (+): Ca trước giao/ Mượn tiền lẻ/ Khách trả nợ:</span>
-                            <span id="display-incoming" class="font-semibold text-emerald-300 text-base">0 VNĐ</span>
+                        <div class="flex justify-between gap-2" id="row-incoming-display" style="display:none;">
+                            <span class="text-blue-200">Tiền (+) thêm:</span>
+                            <span id="display-incoming" class="font-semibold text-emerald-300 text-base">0 ₫</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-2">
                             <span class="text-blue-200">Tổng chi phí khấu trừ:</span>
-                            <span id="total-expense" class="font-semibold text-orange-300 text-base">0 VNĐ</span>
+                            <span id="total-expense" class="font-semibold text-orange-300 text-base">0 ₫</span>
                         </div>
-                        <div class="border-t border-white/20 pt-3 flex justify-between items-center text-xl font-extrabold">
+                        <div class="border-t border-white/20 pt-2.5 flex justify-between items-center text-lg sm:text-xl font-extrabold">
                             <span>TIỀN PHẢI NỘP:</span>
-                            <span id="final-amount" class="text-[#ff7b39] text-2xl">0 VNĐ</span>
+                            <span id="final-amount" class="text-[#ff7b39] text-xl sm:text-2xl">0 ₫</span>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 pt-2">
-                        <button type="button" onclick="copyReport()" class="bg-white/10 hover:bg-white/20 text-white font-semibold py-2.5 rounded-xl text-xs transition border border-white/25">
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="copyReport()"
+                                class="bg-white/15 hover:bg-white/25 active:scale-95 text-white font-semibold py-2.5 rounded-xl text-xs transition border border-white/25">
                             📋 Sao chép báo cáo
                         </button>
-                        <button type="button" onclick="window.print()" class="bg-[#f05a17] hover:bg-[#d84b0d] text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
+                        <button type="button" onclick="printReceipt()"
+                                class="bg-[#f05a17] hover:bg-[#d84b0d] active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
                             🖨️ In Phiếu Nộp Tiền
                         </button>
                     </div>
@@ -324,22 +616,34 @@
 
         </div>
 
-        <!-- Khung ẩn dùng riêng khi in phiếu -->
-        <div id="print-section" class="hidden print:block bg-white text-[#07145c] p-6 space-y-4">
+        <!-- 8. Khung ẩn dùng riêng khi in phiếu (đồng bộ chi tiết sản lượng + chi phí ca như Sao chép báo cáo) -->
+        <div id="print-section" class="hidden print:block bg-white text-[#07145c] p-6 space-y-4 tabular-nums">
             <div class="text-center space-y-1">
                 <h2 class="text-lg font-bold uppercase text-[#07145c]">PHIẾU NỘP TIỀN CA TRỰC XĂNG DẦU</h2>
                 <div id="print-meta" class="text-xs text-slate-600 font-semibold"></div>
             </div>
             <hr class="border-slate-300">
-            <div id="print-nozzles-list" class="space-y-1 text-xs"></div>
+            <div id="print-nozzles-list" class="space-y-1.5 text-xs leading-relaxed"></div>
             <hr class="border-slate-300">
-            <div id="print-expenses-list" class="space-y-1 text-xs"></div>
-            <hr class="border-slate-300">
-            <div class="space-y-1 text-xs">
-                <div class="flex justify-between"><span>Tổng doanh thu bán hàng:</span> <span id="print-revenue" class="font-bold"></span></div>
-                <div class="flex justify-between" id="print-row-incoming" style="display:none;"><span>Tiền (+): Ca trước giao/ Mượn tiền lẻ/ Khách trả nợ:</span> <span id="print-incoming" class="font-bold"></span></div>
-                <div class="flex justify-between"><span>Tổng chi phí khấu trừ:</span> <span id="print-expense" class="font-bold"></span></div>
-                <div class="flex justify-between text-sm font-bold border-t pt-1"><span>TIỀN THỰC NỘP:</span> <span id="print-final" class="text-[#f05a17]"></span></div>
+            <div class="space-y-1.5 text-xs leading-relaxed">
+                <div class="flex justify-between">
+                    <span>Tổng doanh thu:</span>
+                    <span id="print-revenue" class="font-semibold"></span>
+                </div>
+                <div class="flex justify-between" id="print-row-incoming" style="display:none;">
+                    <span>Tiền (+) thêm (Ca trước giao / Mượn lẻ / Trả nợ):</span>
+                    <span id="print-incoming" class="font-semibold"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tổng chi phí khấu trừ:</span>
+                    <span id="print-expense" class="font-semibold"></span>
+                </div>
+                <!-- Danh sách chi tiết từng mục chi phí ca -->
+                <div id="print-expenses-list" class="pl-3 space-y-0.5 text-slate-700"></div>
+                <div class="pt-2 mt-2 border-t border-slate-300 flex justify-between text-sm font-extrabold">
+                    <span>TIỀN PHẢI NỘP:</span>
+                    <span id="print-final" class="text-[#f05a17]"></span>
+                </div>
             </div>
             <div class="grid grid-cols-2 pt-12 text-center text-xs font-semibold">
                 <div>
@@ -357,14 +661,55 @@
 
     </div>
 
+    <!-- 1. Bàn phím số tùy chỉnh giao diện mobile (1-9, 000, 0, ., Xóa, Xong) -->
+    <div id="custom-numpad" class="no-print" role="dialog" aria-label="Bàn phím số">
+        <div class="flex items-center justify-between px-1.5 pb-1.5">
+            <span id="numpad-field-label" class="text-[11px] font-bold text-[#07145c] truncate">Đang nhập số</span>
+            <button type="button" id="numpad-clear-all"
+                    class="text-[11px] font-bold text-[#f05a17] px-2 py-0.5 rounded-md active:bg-orange-100">
+                Xóa ô
+            </button>
+        </div>
+        <div class="numpad-grid">
+            <button type="button" class="np-key" data-key="1">1</button>
+            <button type="button" class="np-key" data-key="2">2</button>
+            <button type="button" class="np-key" data-key="3">3</button>
+            <button type="button" class="np-key np-key-back" data-key="BACK" aria-label="Xóa">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#0b1633" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.5 7H22a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10.5L5 14l5.5-7z"/>
+                    <path d="M14 11.5l5 5M19 11.5l-5 5"/>
+                </svg>
+            </button>
+
+            <button type="button" class="np-key" data-key="4">4</button>
+            <button type="button" class="np-key" data-key="5">5</button>
+            <button type="button" class="np-key" data-key="6">6</button>
+
+            <button type="button" class="np-key" data-key="7">7</button>
+            <button type="button" class="np-key" data-key="8">8</button>
+            <button type="button" class="np-key" data-key="9">9</button>
+            <button type="button" class="np-key np-key-done" data-key="DONE">Xong</button>
+
+            <button type="button" class="np-key" data-key="000" id="np-key-000">000</button>
+            <button type="button" class="np-key" data-key="0">0</button>
+            <button type="button" class="np-key" data-key="." id="np-key-dot">.</button>
+        </div>
+    </div>
+
     <script>
+        const DEFAULT_PRICES = {
+            e10: '18630',
+            newOil: '24450',
+            oldOil: '22350'
+        };
+
         const nozzleData = {
-            1: { id: 1, name: "Vòi 1 (4201)", fuel: "Dầu cũ", price: 22350, theme: "blue" },
-            2: { id: 2, name: "Vòi 2 (4202)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            3: { id: 3, name: "Vòi 3 (4203)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            4: { id: 4, name: "Vòi 4 (4204)", fuel: "Dầu mới", price: 24450, theme: "teal" },
-            5: { id: 5, name: "Vòi 5 (4205)", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            6: { id: 6, name: "Vòi 6 (4206)", fuel: "Dầu mới", price: 24450, theme: "teal" }
+            1: { id: 1, shortName: "Vòi 1", fuel: "Dầu cũ", price: 22350, theme: "blue" },
+            2: { id: 2, shortName: "Vòi 2", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            3: { id: 3, shortName: "Vòi 3", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            4: { id: 4, shortName: "Vòi 4", fuel: "Dầu mới", price: 24450, theme: "teal" },
+            5: { id: 5, shortName: "Vòi 5", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
+            6: { id: 6, shortName: "Vòi 6", fuel: "Dầu mới", price: 24450, theme: "teal" }
         };
 
         const fuelThemes = {
@@ -390,8 +735,61 @@
 
         const MAX_CUSTOM_EXPENSES = 3;
 
+        // Nhận diện thiết bị cảm ứng / điện thoại để bật bàn phím số riêng & nút Dán ảnh SCADA
+        const isMobileDevice = (() => {
+            const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            const mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            const isIOSPad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+            return coarse || mobileUA || isIOSPad;
+        })();
+
+        document.documentElement.classList.add(isMobileDevice ? 'is-mobile' : 'is-desktop');
+
+        let activeNumpadInput = null;
+        let toastTimer = null;
+        let backspaceHoldTimer = null;
+        let backspaceRepeatInterval = null;
+
+        function showToast(msg, duration = 2200) {
+            const el = document.getElementById('app-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, duration);
+        }
+
         function formatMoney(amount) {
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+            const rounded = Math.round(amount || 0);
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(rounded);
+        }
+
+        function parseNum(val) {
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            if (!val) return 0;
+            const cleaned = String(val).replace(/,/g, '.').replace(/[^0-9.\-]/g, '');
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function sanitizeDesktopNumericInput(input) {
+            const mode = input.getAttribute('data-numpad');
+            if (!mode || mode === 'date') return;
+            let v = input.value.replace(/,/g, '.');
+            if (mode === 'int') {
+                v = v.replace(/\D/g, '');
+            } else {
+                v = v.replace(/[^0-9.]/g, '');
+                const firstDot = v.indexOf('.');
+                if (firstDot !== -1) {
+                    v = v.slice(0, firstDot + 1) + v.slice(firstDot + 1).replace(/\./g, '');
+                }
+            }
+            if (input.value !== v) {
+                input.value = v;
+            }
         }
 
         function getFormattedTodayDDMMYYYY() {
@@ -424,6 +822,7 @@
         }
 
         function openNativeDatePicker() {
+            closeNumpad();
             const picker = document.getElementById('shift-date-picker');
             if (typeof picker.showPicker === 'function') {
                 picker.showPicker();
@@ -439,7 +838,251 @@
             calculate();
         }
 
+        // --- 1 & 2. Hệ thống Bàn Phím Số Tùy Chỉnh cho Mobile ---
+        function configureNumpadInputs(root = document) {
+            const numInputs = root.querySelectorAll('input[data-numpad]');
+            numInputs.forEach(input => {
+                if (input.dataset.numpadBound === '1') return;
+                input.dataset.numpadBound = '1';
+
+                if (isMobileDevice) {
+                    // Ngăn hoàn toàn bàn phím mặc định của iOS/Android bật lên
+                    input.setAttribute('inputmode', 'none');
+                    input.setAttribute('readonly', 'readonly');
+
+                    input.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        openNumpadFor(input);
+                    });
+                    input.addEventListener('focus', function() {
+                        openNumpadFor(input);
+                    });
+                } else {
+                    // Máy tính: gõ phím vật lý bình thường + lọc ký tự số
+                    input.removeAttribute('readonly');
+                    input.addEventListener('input', function() {
+                        sanitizeDesktopNumericInput(input);
+                    });
+                }
+            });
+        }
+
+        function openNumpadFor(input) {
+            if (!isMobileDevice) return;
+            if (activeNumpadInput && activeNumpadInput !== input) {
+                activeNumpadInput.classList.remove('numpad-active');
+            }
+            activeNumpadInput = input;
+            activeNumpadInput.classList.add('numpad-active');
+
+            const mode = input.getAttribute('data-numpad') || 'decimal';
+            const label = input.getAttribute('data-label') || 'Đang nhập số';
+            document.getElementById('numpad-field-label').textContent = label;
+
+            const dotBtn = document.getElementById('np-key-dot');
+            const k000Btn = document.getElementById('np-key-000');
+            dotBtn.classList.toggle('np-key-disabled', mode !== 'decimal');
+            k000Btn.classList.toggle('np-key-disabled', mode === 'date');
+
+            const pad = document.getElementById('custom-numpad');
+            pad.classList.add('open');
+            document.body.classList.add('numpad-open');
+
+            // Cuộn ô đang nhập lên vùng dễ nhìn phía trên bàn phím
+            setTimeout(() => {
+                if (activeNumpadInput === input) {
+                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 60);
+        }
+
+        function closeNumpad() {
+            const pad = document.getElementById('custom-numpad');
+            if (pad) pad.classList.remove('open');
+            document.body.classList.remove('numpad-open');
+            if (activeNumpadInput) {
+                activeNumpadInput.classList.remove('numpad-active');
+                activeNumpadInput.blur();
+                activeNumpadInput = null;
+            }
+            stopBackspaceHold();
+        }
+
+        function applyNumpadKey(key) {
+            if (!activeNumpadInput) return;
+            const input = activeNumpadInput;
+            const mode = input.getAttribute('data-numpad') || 'decimal';
+
+            if (key === 'DONE') {
+                closeNumpad();
+                return;
+            }
+
+            if (key === 'CLEAR') {
+                input.value = '';
+                triggerInputEvent(input);
+                return;
+            }
+
+            if (key === 'BACK') {
+                if (mode === 'date') {
+                    let digits = input.value.replace(/\D/g, '');
+                    input.value = digits.slice(0, -1);
+                } else {
+                    input.value = input.value.slice(0, -1);
+                }
+                triggerInputEvent(input);
+                return;
+            }
+
+            if (mode === 'date') {
+                if (!/^\d$/.test(key)) return;
+                let digits = input.value.replace(/\D/g, '');
+                if (digits.length >= 8) return;
+                input.value = digits + key;
+                triggerInputEvent(input);
+                return;
+            }
+
+            if (key === '.') {
+                if (mode !== 'decimal') return;
+                if (input.value.includes('.')) return;
+                input.value = input.value === '' ? '0.' : input.value + '.';
+                triggerInputEvent(input);
+                return;
+            }
+
+            if (key === '000') {
+                if (input.value === '') return;
+                input.value += '000';
+                triggerInputEvent(input);
+                return;
+            }
+
+            // Phím số 0-9
+            if (input.value === '0' && key !== '.') {
+                input.value = key;
+            } else {
+                input.value += key;
+            }
+            triggerInputEvent(input);
+        }
+
+        function triggerInputEvent(input) {
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function stopBackspaceHold() {
+            clearTimeout(backspaceHoldTimer);
+            clearInterval(backspaceRepeatInterval);
+            backspaceHoldTimer = null;
+            backspaceRepeatInterval = null;
+        }
+
+        function setupCustomNumpadEvents() {
+            const pad = document.getElementById('custom-numpad');
+            const clearBtn = document.getElementById('numpad-clear-all');
+
+            pad.addEventListener('pointerdown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+
+            clearBtn.addEventListener('pointerdown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                applyNumpadKey('CLEAR');
+            });
+
+            pad.querySelectorAll('.np-key').forEach(btn => {
+                const key = btn.getAttribute('data-key');
+
+                btn.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    applyNumpadKey(key);
+
+                    if (key === 'BACK') {
+                        stopBackspaceHold();
+                        backspaceHoldTimer = setTimeout(() => {
+                            backspaceRepeatInterval = setInterval(() => {
+                                applyNumpadKey('BACK');
+                            }, 75);
+                        }, 360);
+                    }
+                });
+
+                if (key === 'BACK') {
+                    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evName => {
+                        btn.addEventListener(evName, stopBackspaceHold);
+                    });
+                }
+            });
+
+            // Chạm ra ngoài bàn phím hoặc vào ô văn bản -> đóng bàn phím số
+            document.addEventListener('pointerdown', function(e) {
+                if (!activeNumpadInput) return;
+                if (e.target.closest('#custom-numpad')) return;
+                if (e.target.matches && e.target.matches('input[data-numpad]')) return;
+                closeNumpad();
+            });
+        }
+
+        // --- 7. Ngăn menu nhấn giữ (contextmenu) trên mobile trừ ô nhập văn bản ---
+        function setupAntiLongPressCopy() {
+            document.addEventListener('contextmenu', function(e) {
+                if (!isMobileDevice) return;
+                if (e.target && e.target.getAttribute && e.target.getAttribute('data-text-input') === 'true') {
+                    return;
+                }
+                e.preventDefault();
+            });
+        }
+
+        // --- 5. Click vào Logo/Tiêu đề: làm mới trang, xóa trắng dữ liệu cho ca mới ---
+        function resetForNewShift() {
+            closeNumpad();
+
+            // Xóa ảnh SCADA đầu & cuối
+            resetScada('start');
+            resetScada('end');
+
+            // Reset đơn giá về mặc định
+            document.getElementById('price-e10').value = DEFAULT_PRICES.e10;
+            document.getElementById('price-new-oil').value = DEFAULT_PRICES.newOil;
+            document.getElementById('price-old-oil').value = DEFAULT_PRICES.oldOil;
+
+            // Reset ngày trực về hôm nay
+            const todayStr = getFormattedTodayDDMMYYYY();
+            document.getElementById('shift-date').value = todayStr;
+            const [d, m, y] = todayStr.split('/');
+            document.getElementById('shift-date-picker').value = `${y}-${m}-${d}`;
+
+            // Reset tiền (+) và toàn bộ chi phí
+            ['exp-incoming', 'exp-card', 'exp-qr', 'exp-contract', 'exp-debt', 'exp-transfer', 'exp-bhtq'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('custom-expenses').innerHTML = '';
+
+            // Đặt lại vòi mặc định (Vòi 1 & Vòi 2) & xóa trắng toàn bộ ô công tơ
+            document.getElementById('nozzles-container').innerHTML = '';
+            document.querySelectorAll('#nozzle-checkboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = (cb.value === '1' || cb.value === '2');
+            });
+            syncFuelPrices();
+            updateNozzles();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('✨ Đã làm mới dữ liệu cho ca mới!');
+
+            if (!isMobileDevice) {
+                setTimeout(focusFirstSelectedNozzleStart, 50);
+            }
+        }
+
         function focusFirstSelectedNozzleStart() {
+            if (isMobileDevice) return;
             const firstStartInput = document.querySelector('#nozzles-container .nozzle-start');
             if (firstStartInput) {
                 firstStartInput.focus();
@@ -457,7 +1100,44 @@
             });
         }
 
-        // --- Xử lý SCADA ĐẦU / CUỐI ---
+        // --- 3. Xử lý SCADA ĐẦU / CUỐI (gồm nút Dán ảnh cho Mobile) ---
+        async function pasteScadaFromClipboard(type) {
+            closeNumpad();
+            const statusEl = document.getElementById(`scada-status-${type}`);
+
+            if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
+                statusEl.textContent = 'Trình duyệt không hỗ trợ dán ảnh trực tiếp. Hãy bấm "Chọn ảnh".';
+                showToast('Vui lòng dùng nút "Chọn ảnh"');
+                return;
+            }
+
+            try {
+                const clipboardItems = await navigator.clipboard.read();
+                let foundImage = false;
+                for (const item of clipboardItems) {
+                    const imgType = item.types.find(t => t.startsWith('image/'));
+                    if (imgType) {
+                        const blob = await item.getType(imgType);
+                        const reader = new FileReader();
+                        reader.onload = (ev) => loadScadaImage(type, ev.target.result);
+                        reader.readAsDataURL(blob);
+                        foundImage = true;
+                        break;
+                    }
+                }
+                if (!foundImage) {
+                    statusEl.textContent = 'Chưa có ảnh trong bộ nhớ tạm. Hãy copy ảnh SCADA trước.';
+                    showToast('Bộ nhớ tạm chưa có ảnh!');
+                }
+            } catch (err) {
+                if (err && err.name === 'NotAllowedError') {
+                    statusEl.textContent = 'Chưa cấp quyền dán ảnh. Hãy bấm "Dán" khi máy hỏi hoặc dùng "Chọn ảnh".';
+                } else {
+                    statusEl.textContent = 'Không thể dán ảnh. Hãy thử lại hoặc dùng nút "Chọn ảnh".';
+                }
+            }
+        }
+
         function loadScadaImage(type, src) {
             const imgEl = document.getElementById(`scada-img-${type}`);
             const dropEl = document.getElementById(`scada-drop-${type}`);
@@ -467,7 +1147,7 @@
                 extractScada(type);
             };
             imgEl.src = src;
-            dropEl.classList.add('hidden');
+            if (dropEl) dropEl.classList.add('hidden');
             wrapEl.classList.remove('hidden');
         }
 
@@ -476,7 +1156,8 @@
             imgEl.onload = null;
             imgEl.src = '';
             document.getElementById(`scada-wrap-${type}`).classList.add('hidden');
-            document.getElementById(`scada-drop-${type}`).classList.remove('hidden');
+            const dropEl = document.getElementById(`scada-drop-${type}`);
+            if (dropEl) dropEl.classList.remove('hidden');
             document.getElementById(`scada-status-${type}`).textContent = '';
         }
 
@@ -573,12 +1254,7 @@
                     const bw = maxX - minX;
                     const bh = maxY - minY;
                     if (bw >= 50 && bh >= 60 && count >= 250) {
-                        boxes.push({
-                            x: minX,
-                            y: minY,
-                            w: bw,
-                            h: bh
-                        });
+                        boxes.push({ x: minX, y: minY, w: bw, h: bh });
                     }
                 }
             }
@@ -770,7 +1446,7 @@
             const w = imgEl.naturalWidth;
             const h = imgEl.naturalHeight;
 
-            statusEl.textContent = 'Đang nhận diện tất cả các vòi trên ảnh SCADA...';
+            statusEl.textContent = 'Đang nhận diện số công tơ trên ảnh SCADA...';
 
             try {
                 const parsedMap = {};
@@ -798,7 +1474,7 @@
                 const codes = Object.keys(parsedMap).sort();
 
                 if (codes.length === 0) {
-                    statusEl.textContent = 'Không tìm thấy mã vòi (4201-4206) & số công tơ phù hợp.';
+                    statusEl.textContent = 'Không tìm thấy mã vòi & số công tơ phù hợp.';
                     return;
                 }
 
@@ -820,8 +1496,8 @@
 
                 calculate();
                 statusEl.textContent = filledCount > 0
-                    ? `Đã điền ${filledCount} vòi (${codes.join(', ')}) vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
-                    : `Đã đọc mã (${codes.join(', ')}) nhưng chưa khớp vòi đang chọn.`;
+                    ? `Đã điền ${filledCount} vòi vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
+                    : `Đã đọc ảnh nhưng chưa khớp vòi đang chọn.`;
             } catch (err) {
                 statusEl.textContent = 'Lỗi nhận diện: ' + err.message;
             }
@@ -833,16 +1509,21 @@
             const [d, m, y] = todayStr.split('/');
             document.getElementById('shift-date-picker').value = `${y}-${m}-${d}`;
 
+            setupCustomNumpadEvents();
+            setupAntiLongPressCopy();
+            configureNumpadInputs(document);
+
             updateNozzles();
             disableScrollOnInputs();
             setupFuelPriceEnterNavigation();
             setupMainExpenseEnterNavigation();
             setupIncomingEnterNavigation();
 
-            setTimeout(focusFirstSelectedNozzleStart, 0);
+            if (!isMobileDevice) {
+                setTimeout(focusFirstSelectedNozzleStart, 0);
+            }
         }
 
-        // Điều hướng Enter vòng lặp cho các ô nhập đơn giá nhiên liệu
         function setupFuelPriceEnterNavigation() {
             const priceInputs = Array.from(document.querySelectorAll('.fuel-price-input'));
             priceInputs.forEach((input, idx) => {
@@ -856,7 +1537,6 @@
             });
         }
 
-        // Điều hướng Enter cho các ô nhập liệu vòi bơm (Số đầu, Số cuối, Lượng bán)
         function setupNozzleEnterNavigation() {
             const meterInputs = Array.from(document.querySelectorAll('#nozzles-container .nozzle-start, #nozzles-container .nozzle-end, #nozzles-container .nozzle-vol'));
             meterInputs.forEach((input, idx) => {
@@ -871,7 +1551,6 @@
             });
         }
 
-        // Điều hướng Enter cho các ô chi phí chính
         function setupMainExpenseEnterNavigation() {
             const inputs = Array.from(document.querySelectorAll('.main-expense-input'));
             inputs.forEach((input, idx) => {
@@ -891,11 +1570,10 @@
             });
         }
 
-        // Đồng bộ đơn giá khi điều chỉnh giá mặt hàng ở thanh trên cùng
         function syncFuelPrices() {
-            const e10Price = parseFloat(document.getElementById('price-e10').value) || 0;
-            const oldOilPrice = parseFloat(document.getElementById('price-old-oil').value) || 0;
-            const newOilPrice = parseFloat(document.getElementById('price-new-oil').value) || 0;
+            const e10Price = parseNum(document.getElementById('price-e10').value);
+            const oldOilPrice = parseNum(document.getElementById('price-old-oil').value);
+            const newOilPrice = parseNum(document.getElementById('price-new-oil').value);
 
             nozzleData[1].price = oldOilPrice;
             nozzleData[2].price = e10Price;
@@ -914,44 +1592,63 @@
             calculate();
         }
 
-        // Khóa tính năng thay đổi giá trị bằng con lăn chuột trên các ô số
         function disableScrollOnInputs() {
-            document.addEventListener('wheel', function(event) {
-                if (document.activeElement.type === 'number') {
+            document.addEventListener('wheel', function() {
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') {
                     document.activeElement.blur();
                 }
             }, { passive: true });
         }
 
         function updateNozzles() {
+            // Lưu lại giá trị đang nhập để không bị mất khi tích thêm/bỏ bớt vòi
+            const savedValues = {};
+            document.querySelectorAll('#nozzles-container .nozzle-row').forEach(row => {
+                const id = row.getAttribute('data-id');
+                savedValues[id] = {
+                    start: row.querySelector('.nozzle-start')?.value || '',
+                    end: row.querySelector('.nozzle-end')?.value || '',
+                    vol: row.querySelector('.nozzle-vol')?.value || '',
+                    manual: row.getAttribute('data-manual-vol') === 'true'
+                };
+            });
+
             const container = document.getElementById('nozzles-container');
             const checkboxes = document.querySelectorAll('#nozzle-checkboxes input[type="checkbox"]');
-            
+
             let html = '';
             checkboxes.forEach(cb => {
-                if(cb.checked) {
+                if (cb.checked) {
                     const n = nozzleData[cb.value];
                     const t = fuelThemes[n.theme] || fuelThemes.blue;
+                    const saved = savedValues[n.id] || { start: '', end: '', vol: '', manual: false };
+                    const displayTitle = `${n.shortName} - ${n.fuel}`;
                     html += `
-                        <div class="nozzle-row ${t.card} p-3 rounded-xl border space-y-2" data-id="${n.id}" data-manual-vol="false">
-                            <div class="flex justify-between items-center">
-                                <span class="font-bold text-[#07145c] text-sm">${n.name} - <span class="${t.fuelText}">${n.fuel}</span></span>
-                                <span class="nozzle-price-badge text-xs font-bold ${t.badge} border px-2 py-0.5 rounded">${n.price.toLocaleString('vi-VN')} đ/lít</span>
+                        <div class="nozzle-row ${t.card} p-2.5 sm:p-3 rounded-xl border space-y-2" data-id="${n.id}" data-manual-vol="${saved.manual ? 'true' : 'false'}">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-[#07145c] text-xs sm:text-sm truncate">${n.shortName} - <span class="${t.fuelText}">${n.fuel}</span></span>
+                                <span class="nozzle-price-badge text-[11px] sm:text-xs font-bold ${t.badge} border px-1.5 sm:px-2 py-0.5 rounded shrink-0 tabular-nums">${n.price.toLocaleString('vi-VN')} đ/lít</span>
                                 <input type="hidden" class="nozzle-price" value="${n.price}">
-                                <input type="hidden" class="nozzle-name" value="${n.name} (${n.fuel})">
+                                <input type="hidden" class="nozzle-name" value="${displayTitle}">
                             </div>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
                                 <div>
-                                    <label class="block text-[11px] text-slate-600 mb-0.5">Số đầu</label>
-                                    <input type="number" step="0.001" placeholder="0" class="nozzle-start w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none" oninput="onMeterInput(this)">
+                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số đầu</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số đầu" placeholder="0" value="${saved.start}"
+                                           class="nozzle-start tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none"
+                                           oninput="onMeterInput(this)">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] text-slate-600 mb-0.5">Số cuối</label>
-                                    <input type="number" step="0.001" placeholder="0" class="nozzle-end w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none" oninput="onMeterInput(this)">
+                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Số cuối</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Số cuối" placeholder="0" value="${saved.end}"
+                                           class="nozzle-end tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#07145c] focus:outline-none"
+                                           oninput="onMeterInput(this)">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] text-slate-600 mb-0.5">Lượng bán (L)</label>
-                                    <input type="number" step="0.001" placeholder="0.000" class="nozzle-vol w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-[#f05a17] focus:outline-none font-bold ${t.volText}" oninput="onManualVolInput(this)">
+                                    <label class="block text-[10px] sm:text-[11px] text-slate-600 mb-0.5">Lượng bán (L)</label>
+                                    <input type="text" data-numpad="decimal" data-label="${displayTitle} • Lượng bán (L)" placeholder="0.000" value="${saved.vol}"
+                                           class="nozzle-vol tabular-nums w-full border border-slate-300 rounded-lg px-1.5 sm:px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-sm bg-white focus:ring-2 focus:ring-[#f05a17] focus:outline-none font-bold ${t.volText}"
+                                           oninput="onManualVolInput(this)">
                                 </div>
                             </div>
                         </div>
@@ -960,18 +1657,17 @@
             });
 
             container.innerHTML = html || '<p class="text-xs text-slate-400 italic text-center py-2">Chưa chọn vòi nào cho ca này.</p>';
+            configureNumpadInputs(container);
             setupNozzleEnterNavigation();
             calculate();
         }
 
-        // Khi nhập số công tơ đầu hoặc cuối -> tắt chế độ nhập tay lượng bán
         function onMeterInput(inputEl) {
             const row = inputEl.closest('.nozzle-row');
             row.setAttribute('data-manual-vol', 'false');
             calculate();
         }
 
-        // Khi nhập trực tiếp lượng bán -> xóa sạch số đầu và số cuối, bật chế độ tính theo lượng bán nhập tay
         function onManualVolInput(inputEl) {
             const row = inputEl.closest('.nozzle-row');
             row.setAttribute('data-manual-vol', 'true');
@@ -981,16 +1677,21 @@
         }
 
         function handleMaxCustomExpenseReached() {
-            alert('Bạn có chắc mình có nhiều chi phí đến vậy ?');
+            showToast('Bạn có chắc mình có nhiều chi phí đến vậy?', 2600);
             const items = document.querySelectorAll('.custom-exp-item');
             if (items.length > 0) {
                 const lastValInput = items[items.length - 1].querySelector('.exp-val');
                 if (lastValInput) {
-                    lastValInput.focus();
+                    if (isMobileDevice) {
+                        openNumpadFor(lastValInput);
+                    } else {
+                        lastValInput.focus();
+                    }
                 }
             }
         }
 
+        // 2. Ô "Tên khoản chi..." dùng bàn phím văn bản bình thường; ô số tiền dùng bàn phím số tùy chỉnh
         function addCustomExpenseField(focusName = true) {
             const container = document.getElementById('custom-expenses');
             const currentItems = container.querySelectorAll('.custom-exp-item');
@@ -1000,25 +1701,47 @@
                 return null;
             }
 
+            closeNumpad();
+
             const div = document.createElement('div');
-            div.className = "flex items-center space-x-2 custom-exp-item pt-1";
+            div.className = "custom-exp-item pt-1 space-y-1";
             div.innerHTML = `
-                <input type="text" placeholder="Tên khoản chi..." class="exp-name w-1/2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition">
-                <div class="relative w-1/2">
-                    <input type="number" placeholder="0" class="exp-val w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition" oninput="calculate()">
-                    <span class="exp-hint absolute right-2.5 top-1.5 text-[11px] text-slate-400 font-medium pointer-events-none">0 đ</span>
+                <div class="flex items-center gap-1.5">
+                    <input type="text" data-text-input="true" inputmode="text" placeholder="Tên khoản chi..."
+                           class="exp-name w-1/2 border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                           oninput="calculate()">
+                    <div class="w-1/2 flex items-center gap-1">
+                        <input type="text" data-numpad="decimal" data-label="Số tiền khoản chi (x1.000đ)" placeholder="0"
+                               class="exp-val tabular-nums w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-sm bg-slate-50 focus:bg-white focus:border-[#07145c] focus:outline-none transition"
+                               oninput="calculate()">
+                        <button type="button" onclick="this.closest('.custom-exp-item').remove(); calculate();"
+                                class="text-[#f05a17] font-bold px-2 py-1.5 text-xs shrink-0 active:scale-90">✕</button>
+                    </div>
                 </div>
-                <button type="button" onclick="this.parentElement.remove(); calculate();" class="text-[#f05a17] font-bold px-2 text-xs">✕</button>
+                <div class="flex justify-end pr-7">
+                    <span class="exp-hint text-[10px] text-slate-400 font-semibold tabular-nums">0 đ</span>
+                </div>
             `;
             container.appendChild(div);
+            configureNumpadInputs(div);
 
             const nameInput = div.querySelector('.exp-name');
             const valInput = div.querySelector('.exp-val');
 
+            // Khi chạm vào ô tên khoản chi -> đóng bàn phím số để hiện bàn phím văn bản chuẩn
+            nameInput.addEventListener('focus', function() {
+                closeNumpad();
+            });
+
             nameInput.addEventListener('keydown', function(event) {
                 if (event.key === 'Enter') {
                     event.preventDefault();
-                    valInput.focus();
+                    if (isMobileDevice) {
+                        nameInput.blur();
+                        openNumpadFor(valInput);
+                    } else {
+                        valInput.focus();
+                    }
                 }
             });
 
@@ -1041,22 +1764,44 @@
             return div;
         }
 
+        function setHintAmount(id, amount) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerText = amount > 0 ? formatMoney(amount) : '0 đ';
+            el.classList.toggle('text-slate-400', amount <= 0);
+            el.classList.toggle('text-[#07145c]', amount > 0 && id !== 'hint-incoming');
+        }
+
+        function collectExpenseItems(expDetails) {
+            const items = [];
+            if (expDetails.cardExp > 0) items.push({ label: 'Thẻ ngân hàng', val: expDetails.cardExp });
+            if (expDetails.qrExp > 0) items.push({ label: 'QR code tĩnh', val: expDetails.qrExp });
+            if (expDetails.contractExp > 0) items.push({ label: 'Hợp đồng', val: expDetails.contractExp });
+            if (expDetails.debtExp > 0) items.push({ label: 'Nợ khách hàng', val: expDetails.debtExp });
+            if (expDetails.transferExp > 0) items.push({ label: 'Chuyển khoản cá nhân', val: expDetails.transferExp });
+            if (expDetails.bhtqExp > 0) items.push({ label: 'BHTQ', val: expDetails.bhtqExp });
+            expDetails.customExpensesList.forEach(c => {
+                items.push({ label: c.name, val: c.val });
+            });
+            return items;
+        }
+
         function calculate() {
             let totalRevenue = 0;
             const rows = document.querySelectorAll('.nozzle-row');
-            
+
             rows.forEach(row => {
                 const isManualVol = row.getAttribute('data-manual-vol') === 'true';
-                const price = parseFloat(row.querySelector('.nozzle-price').value) || 0;
+                const price = parseNum(row.querySelector('.nozzle-price').value);
                 const volInput = row.querySelector('.nozzle-vol');
                 let vol = 0;
 
                 if (isManualVol) {
-                    vol = parseFloat(volInput.value) || 0;
+                    vol = parseNum(volInput.value);
                     if (vol < 0) vol = 0;
                 } else {
-                    const start = parseFloat(row.querySelector('.nozzle-start').value) || 0;
-                    const end = parseFloat(row.querySelector('.nozzle-end').value) || 0;
+                    const start = parseNum(row.querySelector('.nozzle-start').value);
+                    const end = parseNum(row.querySelector('.nozzle-end').value);
                     vol = end - start;
                     if (vol < 0) vol = 0;
                     volInput.value = vol > 0 ? vol.toFixed(3) : '';
@@ -1065,29 +1810,21 @@
                 totalRevenue += vol * price;
             });
 
-            const cardRaw = parseFloat(document.getElementById('exp-card').value) || 0;
-            const qrRaw = parseFloat(document.getElementById('exp-qr').value) || 0;
-            const contractRaw = parseFloat(document.getElementById('exp-contract').value) || 0;
-            const debtRaw = parseFloat(document.getElementById('exp-debt').value) || 0;
-            const transferRaw = parseFloat(document.getElementById('exp-transfer').value) || 0;
-            const bhtqRaw = parseFloat(document.getElementById('exp-bhtq').value) || 0;
-            const incomingRaw = parseFloat(document.getElementById('exp-incoming').value) || 0;
+            const cardExp = parseNum(document.getElementById('exp-card').value) * 1000;
+            const qrExp = parseNum(document.getElementById('exp-qr').value) * 1000;
+            const contractExp = parseNum(document.getElementById('exp-contract').value) * 1000;
+            const debtExp = parseNum(document.getElementById('exp-debt').value) * 1000;
+            const transferExp = parseNum(document.getElementById('exp-transfer').value) * 1000;
+            const bhtqExp = parseNum(document.getElementById('exp-bhtq').value) * 1000;
+            const incomingExp = parseNum(document.getElementById('exp-incoming').value) * 1000;
 
-            const cardExp = cardRaw * 1000;
-            const qrExp = qrRaw * 1000;
-            const contractExp = contractRaw * 1000;
-            const debtExp = debtRaw * 1000;
-            const transferExp = transferRaw * 1000;
-            const bhtqExp = bhtqRaw * 1000;
-            const incomingExp = incomingRaw * 1000;
-
-            document.getElementById('hint-card').innerText = cardExp > 0 ? formatMoney(cardExp) : '0 đ';
-            document.getElementById('hint-qr').innerText = qrExp > 0 ? formatMoney(qrExp) : '0 đ';
-            document.getElementById('hint-contract').innerText = contractExp > 0 ? formatMoney(contractExp) : '0 đ';
-            document.getElementById('hint-debt').innerText = debtExp > 0 ? formatMoney(debtExp) : '0 đ';
-            document.getElementById('hint-transfer').innerText = transferExp > 0 ? formatMoney(transferExp) : '0 đ';
-            document.getElementById('hint-bhtq').innerText = bhtqExp > 0 ? formatMoney(bhtqExp) : '0 đ';
-            document.getElementById('hint-incoming').innerText = incomingExp > 0 ? formatMoney(incomingExp) : '0 đ';
+            setHintAmount('hint-card', cardExp);
+            setHintAmount('hint-qr', qrExp);
+            setHintAmount('hint-contract', contractExp);
+            setHintAmount('hint-debt', debtExp);
+            setHintAmount('hint-transfer', transferExp);
+            setHintAmount('hint-bhtq', bhtqExp);
+            setHintAmount('hint-incoming', incomingExp);
 
             if (incomingExp > 0) {
                 document.getElementById('row-incoming-display').style.display = 'flex';
@@ -1101,69 +1838,79 @@
             let customExpensesList = [];
             document.querySelectorAll('.custom-exp-item').forEach(item => {
                 const name = item.querySelector('.exp-name').value.trim() || 'Khoản khác';
-                const rawVal = parseFloat(item.querySelector('.exp-val').value) || 0;
-                const val = rawVal * 1000;
+                const val = parseNum(item.querySelector('.exp-val').value) * 1000;
                 const hintEl = item.querySelector('.exp-hint');
                 if (hintEl) {
                     hintEl.innerText = val > 0 ? formatMoney(val) : '0 đ';
+                    hintEl.classList.toggle('text-slate-400', val <= 0);
+                    hintEl.classList.toggle('text-[#07145c]', val > 0);
                 }
-                if(val > 0) {
+                if (val > 0) {
                     totalExpense += val;
                     customExpensesList.push({ name, val });
                 }
             });
 
             const finalAmount = totalRevenue + incomingExp - totalExpense;
+            const expDetails = { cardExp, qrExp, contractExp, debtExp, transferExp, bhtqExp, incomingExp, customExpensesList };
 
             document.getElementById('total-revenue').innerText = formatMoney(totalRevenue);
             document.getElementById('total-expense').innerText = formatMoney(totalExpense);
             document.getElementById('final-amount').innerText = formatMoney(finalAmount);
 
-            updatePrintData(totalRevenue, totalExpense, incomingExp, finalAmount, { cardExp, qrExp, contractExp, debtExp, transferExp, bhtqExp, incomingExp, customExpensesList });
+            updatePrintData(totalRevenue, totalExpense, incomingExp, finalAmount, expDetails);
 
-            return { totalRevenue, totalExpense, incomingExp, finalAmount };
+            return { totalRevenue, totalExpense, incomingExp, finalAmount, expDetails };
         }
 
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // 8. Đồng bộ dữ liệu In Phiếu Nộp Tiền giống Copy báo cáo (có chi tiết sản lượng + chi phí ca)
         function updatePrintData(revenue, expense, incoming, final, expDetails) {
             const shiftDate = document.getElementById('shift-date').value;
-            document.getElementById('print-meta').innerText = `Ngày trực: ${shiftDate}`;
+            document.getElementById('print-meta').innerText = `Ngày: ${shiftDate}`;
 
-            let nozzleHtml = '<div class="font-bold text-[#07145c] pb-1">1. Chi tiết sản lượng vòi bơm:</div>';
+            let nozzleHtml = '';
             const rows = document.querySelectorAll('.nozzle-row');
             rows.forEach(row => {
                 const name = row.querySelector('.nozzle-name').value;
                 const isManualVol = row.getAttribute('data-manual-vol') === 'true';
-                const start = row.querySelector('.nozzle-start').value || 0;
-                const end = row.querySelector('.nozzle-end').value || 0;
-                const vol = parseFloat(row.querySelector('.nozzle-vol').value) || 0;
-                if(vol > 0) {
+                const start = row.querySelector('.nozzle-start').value || '0';
+                const end = row.querySelector('.nozzle-end').value || '0';
+                const vol = parseNum(row.querySelector('.nozzle-vol').value);
+                if (vol > 0) {
+                    nozzleHtml += `<div>`;
+                    nozzleHtml += `<div>• ${escapeHtml(name)}</div>`;
                     if (isManualVol) {
-                        nozzleHtml += `<div>• <b>${name}</b>: Bán: <b>${vol.toFixed(3)} L</b> (Nhập trực tiếp)</div>`;
+                        nozzleHtml += `<div>Bán: <b>${vol.toFixed(3)}</b> L (Nhập trực tiếp)</div>`;
                     } else {
-                        nozzleHtml += `<div>• <b>${name}</b>: Đầu ${start} - Cuối ${end} | Bán: <b>${vol.toFixed(3)} L</b></div>`;
+                        nozzleHtml += `<div>${escapeHtml(start)} - ${escapeHtml(end)} | Bán: <b>${vol.toFixed(3)}</b> L</div>`;
                     }
+                    nozzleHtml += `</div>`;
                 }
             });
-            document.getElementById('print-nozzles-list').innerHTML = nozzleHtml;
+            document.getElementById('print-nozzles-list').innerHTML = nozzleHtml || '<div class="italic text-slate-500">Chưa có sản lượng vòi bơm</div>';
 
-            let expHtml = '<div class="font-bold text-[#07145c] pb-1">2. Chi tiết khấu trừ / chi phí:</div>';
-            if(expDetails.cardExp > 0) expHtml += `<div>• Thẻ ngân hàng: ${formatMoney(expDetails.cardExp)}</div>`;
-            if(expDetails.qrExp > 0) expHtml += `<div>• QR Code tĩnh: ${formatMoney(expDetails.qrExp)}</div>`;
-            if(expDetails.contractExp > 0) expHtml += `<div>• Hợp đồng: ${formatMoney(expDetails.contractExp)}</div>`;
-            if(expDetails.debtExp > 0) expHtml += `<div>• Nợ khách hàng: ${formatMoney(expDetails.debtExp)}</div>`;
-            if(expDetails.transferExp > 0) expHtml += `<div>• Chuyển khoản cá nhân: ${formatMoney(expDetails.transferExp)}</div>`;
-            if(expDetails.bhtqExp > 0) expHtml += `<div>• BHTQ: ${formatMoney(expDetails.bhtqExp)}</div>`;
-            expDetails.customExpensesList.forEach(c => {
-                expHtml += `<div>• ${c.name}: ${formatMoney(c.val)}</div>`;
-            });
-            if(expDetails.cardExp === 0 && expDetails.qrExp === 0 && expDetails.contractExp === 0 && expDetails.debtExp === 0 && expDetails.transferExp === 0 && expDetails.bhtqExp === 0 && expDetails.customExpensesList.length === 0) {
-                expHtml += `<div><i>Không có chi phí phát sinh</i></div>`;
+            const expenseItems = collectExpenseItems(expDetails);
+            let expHtml = '';
+            if (expenseItems.length > 0) {
+                expenseItems.forEach(item => {
+                    expHtml += `<div class="flex justify-between"><span>- ${escapeHtml(item.label)} :</span><span>${formatMoney(item.val)}</span></div>`;
+                });
+            } else {
+                expHtml = `<div class="italic text-slate-500">- Không có chi phí phát sinh</div>`;
             }
             document.getElementById('print-expenses-list').innerHTML = expHtml;
 
             document.getElementById('print-revenue').innerText = formatMoney(revenue);
             document.getElementById('print-expense').innerText = formatMoney(expense);
-            
+
             if (incoming > 0) {
                 document.getElementById('print-row-incoming').style.display = 'flex';
                 document.getElementById('print-incoming').innerText = formatMoney(incoming);
@@ -1174,46 +1921,146 @@
             document.getElementById('print-final').innerText = formatMoney(final);
         }
 
-        function generateReportText() {
+        // 6. Tạo nội dung Sao chép báo cáo (cả Plain Text và Rich HTML để giữ in đậm cân đối như hình)
+        function generateReportPayload() {
             const shiftDate = document.getElementById('shift-date').value;
             const calc = calculate();
-            
-            let text = `⛽ BÁO CÁO TIỀN CA XĂNG DẦU\n`;
-            text += `📅 Ngày: ${shiftDate}\n`;
-            text += `--------------------------------\n`;
-            
+            const expenseItems = collectExpenseItems(calc.expDetails);
+
+            const plainLines = [];
+            const htmlLines = [];
+
+            const pushLine = (plain, html = null) => {
+                plainLines.push(plain);
+                htmlLines.push(html !== null ? html : escapeHtml(plain));
+            };
+
+            pushLine(`⛽ BÁO CÁO TIỀN CA XĂNG DẦU`);
+            pushLine(`📅 Ngày: ${shiftDate}`);
+            pushLine(`--------------------------------`);
+
             const rows = document.querySelectorAll('.nozzle-row');
             rows.forEach(row => {
                 const name = row.querySelector('.nozzle-name').value;
                 const isManualVol = row.getAttribute('data-manual-vol') === 'true';
-                const start = row.querySelector('.nozzle-start').value || 0;
-                const end = row.querySelector('.nozzle-end').value || 0;
-                const vol = parseFloat(row.querySelector('.nozzle-vol').value) || 0;
-                if(vol > 0) {
-                    text += `• ${name}\n`;
+                const start = row.querySelector('.nozzle-start').value || '0';
+                const end = row.querySelector('.nozzle-end').value || '0';
+                const vol = parseNum(row.querySelector('.nozzle-vol').value);
+
+                if (vol > 0) {
+                    const volStr = vol.toFixed(3);
+                    pushLine(`• ${name}`);
                     if (isManualVol) {
-                        text += `  Bán: ${vol.toFixed(3)} L (Nhập trực tiếp)\n`;
+                        pushLine(
+                            `Bán: ${volStr} L (Nhập trực tiếp)`,
+                            `Bán: <b>${volStr}</b> L (Nhập trực tiếp)`
+                        );
                     } else {
-                        text += `  Đầu: ${start} - Cuối: ${end} | Bán: ${vol.toFixed(3)} L\n`;
+                        pushLine(
+                            `${start} - ${end} | Bán: ${volStr} L`,
+                            `${escapeHtml(start)} - ${escapeHtml(end)} | Bán: <b>${volStr}</b> L`
+                        );
                     }
                 }
             });
 
-            text += `--------------------------------\n`;
-            text += `💰 Tổng doanh thu: ${formatMoney(calc.totalRevenue)}\n`;
-            if(calc.incomingExp > 0) {
-                text += `📥 Tiền (+): Ca trước giao/ Mượn tiền lẻ/ Khách trả nợ: ${formatMoney(calc.incomingExp)}\n`;
+            pushLine(`--------------------------------`);
+            pushLine(`💰 Tổng doanh thu: ${formatMoney(calc.totalRevenue)}`);
+            if (calc.incomingExp > 0) {
+                pushLine(`📥 Tiền (+) thêm: ${formatMoney(calc.incomingExp)}`);
             }
-            text += `💸 Tổng chi phí khấu trừ: ${formatMoney(calc.totalExpense)}\n`;
-            text += `👉 TIỀN PHẢI NỘP: ${formatMoney(calc.finalAmount)}`;
-            return text;
+            pushLine(`💸 Tổng chi phí khấu trừ: ${formatMoney(calc.totalExpense)}`);
+
+            expenseItems.forEach(item => {
+                pushLine(`- ${item.label} : ${formatMoney(item.val)}`);
+            });
+
+            // Cách 1 dòng trống trước TIỀN PHẢI NỘP cho cân đối
+            pushLine('');
+            const finalStr = formatMoney(calc.finalAmount);
+            pushLine(
+                `👉 TIỀN PHẢI NỘP: ${finalStr}`,
+                `👉 TIỀN PHẢI NỘP: <b>${escapeHtml(finalStr)}</b>`
+            );
+
+            return {
+                plain: plainLines.join('\n'),
+                html: `<span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${htmlLines.join('<br>')}</span>`
+            };
         }
 
-        function copyReport() {
-            const text = generateReportText();
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Đã sao chép báo cáo vào bộ nhớ tạm!');
-            });
+        function printReceipt() {
+            closeNumpad();
+            calculate();
+            window.print();
+        }
+
+        function copyHtmlFallback(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            temp.style.top = '0';
+            temp.style.userSelect = 'text';
+            temp.style.webkitUserSelect = 'text';
+            document.body.appendChild(temp);
+
+            const range = document.createRange();
+            range.selectNodeContents(temp);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            const ok = document.execCommand('copy');
+            sel.removeAllRanges();
+            document.body.removeChild(temp);
+            return ok;
+        }
+
+        async function copyReport() {
+            closeNumpad();
+            const { plain, html } = generateReportPayload();
+
+            // Ưu tiên Clipboard API (trên HTTPS / PWA) ghi cả text/html (giữ in đậm) và text/plain
+            if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+                try {
+                    const item = new ClipboardItem({
+                        'text/html': new Blob([html], { type: 'text/html' }),
+                        'text/plain': new Blob([plain], { type: 'text/plain' })
+                    });
+                    await navigator.clipboard.write([item]);
+                    showToast('✅ Đã sao chép báo cáo!');
+                    return;
+                } catch (err) {
+                    // Thử tiếp writeText thuần
+                    try {
+                        await navigator.clipboard.writeText(plain);
+                        showToast('✅ Đã sao chép báo cáo!');
+                        return;
+                    } catch (e2) {
+                        // Tiếp tục fallback bên dưới
+                    }
+                }
+            }
+
+            // Fallback đồng bộ giữ user-gesture (chạy tốt trên file:// hoặc trình duyệt cũ)
+            try {
+                if (copyHtmlFallback(html)) {
+                    showToast('✅ Đã sao chép báo cáo!');
+                    return;
+                }
+            } catch (err) {
+                // Tiếp tục
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(plain);
+                    showToast('✅ Đã sao chép báo cáo!');
+                    return;
+                }
+            } catch (err) {}
+
+            showToast('❌ Không thể sao chép, vui lòng thử lại!');
         }
     </script>
 </body>

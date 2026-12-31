@@ -1,0 +1,24 @@
+{
+  "name": "Tính Tiền Ca Xăng Dầu - Petrolimex",
+  "short_name": "Tính Tiền Ca",
+  "description": "Ứng dụng tính tiền ca trực xăng dầu Petrolimex, hỗ trợ đọc ảnh SCADA và xuất báo cáo nhanh.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#07145c",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
