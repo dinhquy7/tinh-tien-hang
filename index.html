@@ -331,14 +331,14 @@
                 <div class="w-full sm:w-auto inline-flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-1.5 sm:gap-2 bg-white px-2.5 sm:px-3.5 py-2 rounded-xl shadow-sm border border-slate-200" id="fuel-price-bar">
                     <div class="flex items-center justify-between sm:flex-col sm:items-start sm:pr-1">
                         <span class="text-[11px] font-bold text-[#07145c] leading-none">Đơn giá (đ/lít)</span>
-                        <span class="text-[10px] italic text-slate-400 leading-none sm:mt-0.5">24/12/2026</span>
+                        <span class="text-[10px] italic text-slate-400 leading-none sm:mt-0.5">31/12/2026</span>
                     </div>
 
                     <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2">
                         <!-- Xăng E10-95III: Đỏ -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-red-50 border border-red-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-red-700">
                             <span class="truncate">E10-95III</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá E10-95III" id="price-e10" value="18630"
+                            <input type="text" data-numpad="int" data-label="Đơn giá E10-95III" id="price-e10" value="18900"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-red-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -346,7 +346,7 @@
                         <!-- Dầu mới: Xanh ngọc -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-teal-50 border border-teal-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-teal-700">
                             <span class="truncate">Dầu mới</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu mới" id="price-new-oil" value="24450"
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu mới" id="price-new-oil" value="23610"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-teal-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -354,7 +354,7 @@
                         <!-- Dầu cũ: Xanh dương đậm -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-blue-50 border border-blue-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-blue-800">
                             <span class="truncate">Dầu cũ</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu cũ" id="price-old-oil" value="22350"
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu cũ" id="price-old-oil" value="21510"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-blue-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -799,18 +799,18 @@
 
     <script>
         const DEFAULT_PRICES = {
-            e10: '18630',
-            newOil: '24450',
-            oldOil: '22350'
+            e10: '18900',
+            newOil: '23610',
+            oldOil: '21510'
         };
 
         const nozzleData = {
-            1: { id: 1, shortName: "Vòi 1", fuel: "Dầu cũ", price: 22350, theme: "blue" },
-            2: { id: 2, shortName: "Vòi 2", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            3: { id: 3, shortName: "Vòi 3", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            4: { id: 4, shortName: "Vòi 4", fuel: "Dầu mới", price: 24450, theme: "teal" },
-            5: { id: 5, shortName: "Vòi 5", fuel: "Xăng E10-95III", price: 18630, theme: "red" },
-            6: { id: 6, shortName: "Vòi 6", fuel: "Dầu mới", price: 24450, theme: "teal" }
+            1: { id: 1, shortName: "Vòi 1", fuel: "Dầu cũ", price: 21510, theme: "blue" },
+            2: { id: 2, shortName: "Vòi 2", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
+            3: { id: 3, shortName: "Vòi 3", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
+            4: { id: 4, shortName: "Vòi 4", fuel: "Dầu mới", price: 23610, theme: "teal" },
+            5: { id: 5, shortName: "Vòi 5", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
+            6: { id: 6, shortName: "Vòi 6", fuel: "Dầu mới", price: 23610, theme: "teal" }
         };
 
         const fuelThemes = {
