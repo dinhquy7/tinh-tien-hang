@@ -211,6 +211,13 @@
             opacity: 0.4;
         }
 
+        /* Cho phép giữ ảnh phiếu nộp tiền để lưu trực tiếp nếu cần */
+        #receipt-preview-img {
+            -webkit-user-select: auto !important;
+            user-select: auto !important;
+            -webkit-touch-callout: default !important;
+        }
+
         /* Toast thông báo mượt mà cho PWA */
         #app-toast {
             position: fixed;
@@ -689,6 +696,50 @@
 
     </div>
 
+    <!-- Modal xem trước & Chia sẻ / In Phiếu Nộp Tiền cho iPhone Home Screen / Mobile -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-[10001] bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5 sm:p-4 no-print"
+         onclick="if (event.target === this) closeReceiptModal()">
+        <div class="bg-white w-full max-w-md max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-[#07145c] text-white shrink-0">
+                <div class="font-bold text-sm flex items-center gap-1.5">
+                    <span>🖨️</span>
+                    <span>Phiếu Nộp Tiền Ca Trực</span>
+                </div>
+                <button type="button" onclick="closeReceiptModal()"
+                        class="text-white/80 hover:text-white font-bold text-base px-2 py-0.5 rounded-lg active:bg-white/15">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-3 overflow-y-auto bg-slate-100 flex-1 flex flex-col items-center">
+                <img id="receipt-preview-img" src="" alt="Phiếu nộp tiền"
+                     class="w-full h-auto rounded-xl shadow-md border border-slate-200 bg-white">
+                <p class="text-[11px] text-slate-500 text-center mt-2 leading-snug">
+                    Bấm <b>Chia sẻ / In</b> để chọn <b>In (AirPrint)</b>, <b>Lưu ảnh</b> hoặc gửi <b>Zalo</b>.<br>
+                    Hoặc nhấn giữ vào ảnh phiếu để lưu trực tiếp.
+                </p>
+            </div>
+
+            <div class="p-3 border-t border-slate-200 bg-white flex flex-col gap-2 shrink-0"
+                 style="padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));">
+                <button type="button" id="btn-share-receipt" onclick="shareOrDownloadReceipt()"
+                        class="w-full bg-[#f05a17] hover:bg-[#d84b0d] active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
+                    📤 Chia sẻ / In (AirPrint) / Lưu ảnh
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-browser-print" onclick="triggerDirectPrint()"
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-[#07145c] font-semibold py-2.5 rounded-xl text-xs transition">
+                        🖨️ In trình duyệt
+                    </button>
+                    <button type="button" onclick="closeReceiptModal()"
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 1. Bàn phím số tùy chỉnh giao diện mobile (1-9, 000, 0, ., Xóa, Xong = Enter) -->
     <div id="custom-numpad" class="no-print" role="dialog" aria-label="Bàn phím số">
         <div class="flex items-center justify-between px-1.5 pb-1.5 gap-2">
@@ -777,12 +828,17 @@
             return coarse || mobileUA || isIOSPad;
         })();
 
+        const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
         document.documentElement.classList.add(isMobileDevice ? 'is-mobile' : 'is-desktop');
 
         let activeNumpadInput = null;
         let toastTimer = null;
         let backspaceHoldTimer = null;
         let backspaceRepeatInterval = null;
+        let currentReceiptFile = null;
+        let currentReceiptUrl = null;
 
         // Trạng thái ảnh SCADA đã dán/chọn để khóa ô nhập liệu tương ứng
         const scadaLoaded = { start: false, end: false };
@@ -1205,11 +1261,14 @@
             });
         }
 
-        // --- 7. Ngăn menu nhấn giữ (contextmenu) trên mobile trừ ô nhập văn bản ---
+        // --- 7. Ngăn menu nhấn giữ (contextmenu) trên mobile trừ ô nhập văn bản & ảnh phiếu nộp tiền ---
         function setupAntiLongPressCopy() {
             document.addEventListener('contextmenu', function(e) {
                 if (!isMobileDevice) return;
                 if (e.target && e.target.getAttribute && e.target.getAttribute('data-text-input') === 'true') {
+                    return;
+                }
+                if (e.target && e.target.id === 'receipt-preview-img') {
                     return;
                 }
                 e.preventDefault();
@@ -2247,10 +2306,342 @@
             };
         }
 
+        function buildReceiptCanvas() {
+            const shiftDate = document.getElementById('shift-date').value || getFormattedTodayDDMMYYYY();
+            const calc = calculate();
+            const expenseItems = collectExpenseItems(calc.expDetails);
+            const isNegative = Math.round(calc.finalAmount) < 0;
+
+            const nozzleLines = [];
+            document.querySelectorAll('.nozzle-row').forEach(row => {
+                const name = row.querySelector('.nozzle-name').value;
+                const isManualVol = row.getAttribute('data-manual-vol') === 'true';
+                const start = row.querySelector('.nozzle-start').value || '0';
+                const end = row.querySelector('.nozzle-end').value || '0';
+                const vol = parseNum(row.querySelector('.nozzle-vol').value);
+                if (vol > 0) {
+                    nozzleLines.push({
+                        name,
+                        isManualVol,
+                        start,
+                        end,
+                        volStr: vol.toFixed(3)
+                    });
+                }
+            });
+
+            const W = 960;
+            const PAD = 56;
+            const CONTENT_W = W - PAD * 2;
+            const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+
+            // Tính chính xác chiều cao canvas theo nội dung thực tế
+            let H = 20 + 44 + 44 + 34 + 28; // top bar + header + date + divider
+            H += nozzleLines.length > 0 ? nozzleLines.length * 76 : 44;
+            H += 34; // divider
+            H += 44; // Tổng doanh thu
+            if (calc.incomingExp > 0) H += 44;
+            H += 44; // Tổng chi phí khấu trừ
+            H += (expenseItems.length > 0 ? expenseItems.length * 38 : 38) + 18;
+            H += 26; // divider trước Tiền phải nộp
+            H += 56; // TIỀN PHẢI NỘP
+            if (isNegative) H += 38;
+            H += 228; // phần chữ ký + lề dưới cân đối
+
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            // Nền trắng sạch
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Viền màu Petrolimex trên cùng
+            ctx.fillStyle = '#07145c';
+            ctx.fillRect(0, 0, W, 14);
+            ctx.fillStyle = '#f05a17';
+            ctx.fillRect(0, 14, W, 6);
+
+            let y = 66;
+
+            // Tiêu đề phiếu
+            ctx.fillStyle = '#07145c';
+            ctx.font = `800 34px ${FONT}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('PHIẾU NỘP TIỀN CA TRỰC XĂNG DẦU', W / 2, y);
+
+            y += 42;
+            ctx.fillStyle = '#475569';
+            ctx.font = `600 24px ${FONT}`;
+            ctx.fillText(`Ngày: ${shiftDate}`, W / 2, y);
+
+            const drawDivider = (color = '#cbd5e1', lineWidth = 2) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.moveTo(PAD, y);
+                ctx.lineTo(W - PAD, y);
+                ctx.stroke();
+            };
+
+            const drawRow = (leftText, rightText, opts = {}) => {
+                const {
+                    indent = 0,
+                    leftFont = `500 25px ${FONT}`,
+                    rightFont = `600 25px ${FONT}`,
+                    leftColor = '#07145c',
+                    rightColor = '#07145c'
+                } = opts;
+
+                ctx.font = rightFont;
+                ctx.textAlign = 'right';
+                ctx.fillStyle = rightColor;
+                const rightW = ctx.measureText(rightText).width;
+                ctx.fillText(rightText, W - PAD, y);
+
+                ctx.font = leftFont;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = leftColor;
+                const maxLeftW = CONTENT_W - indent - rightW - 24;
+                let text = leftText;
+                if (ctx.measureText(text).width > maxLeftW) {
+                    while (text.length > 3 && ctx.measureText(text + '…').width > maxLeftW) {
+                        text = text.slice(0, -1);
+                    }
+                    text += '…';
+                }
+                ctx.fillText(text, PAD + indent, y);
+            };
+
+            y += 28;
+            drawDivider();
+            y += 40;
+
+            // 1. Chi tiết sản lượng vòi bơm
+            ctx.textAlign = 'left';
+            if (nozzleLines.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = `italic 23px ${FONT}`;
+                ctx.fillText('Chưa có sản lượng vòi bơm', PAD, y);
+                y += 40;
+            } else {
+                nozzleLines.forEach(item => {
+                    ctx.fillStyle = '#07145c';
+                    ctx.font = `700 26px ${FONT}`;
+                    ctx.fillText(`• ${item.name}`, PAD, y);
+                    y += 34;
+
+                    let x = PAD + 18;
+                    ctx.fillStyle = '#1e293b';
+                    if (item.isManualVol) {
+                        ctx.font = `500 24px ${FONT}`;
+                        const p1 = 'Bán: ';
+                        ctx.fillText(p1, x, y);
+                        x += ctx.measureText(p1).width;
+
+                        ctx.font = `800 25px ${FONT}`;
+                        ctx.fillStyle = '#07145c';
+                        ctx.fillText(item.volStr, x, y);
+                        x += ctx.measureText(item.volStr).width;
+
+                        ctx.font = `500 24px ${FONT}`;
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillText(' L (gõ tay)', x, y);
+                    } else {
+                        ctx.font = `500 24px ${FONT}`;
+                        const p1 = `${item.start} - ${item.end} | Bán: `;
+                        ctx.fillText(p1, x, y);
+                        x += ctx.measureText(p1).width;
+
+                        ctx.font = `800 25px ${FONT}`;
+                        ctx.fillStyle = '#07145c';
+                        ctx.fillText(item.volStr, x, y);
+                        x += ctx.measureText(item.volStr).width;
+
+                        ctx.font = `500 24px ${FONT}`;
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillText(' L', x, y);
+                    }
+                    y += 42;
+                });
+            }
+
+            y -= 8;
+            drawDivider();
+            y += 42;
+
+            // 2. Tổng doanh thu, Tiền (+), Chi phí khấu trừ & chi tiết từng khoản
+            drawRow('Tổng doanh thu:', formatMoney(calc.totalRevenue), {
+                leftFont: `500 26px ${FONT}`,
+                rightFont: `700 26px ${FONT}`
+            });
+            y += 44;
+
+            if (calc.incomingExp > 0) {
+                drawRow('Tiền (+) thêm:', formatMoney(calc.incomingExp), {
+                    leftFont: `500 26px ${FONT}`,
+                    rightFont: `700 26px ${FONT}`,
+                    rightColor: '#047857'
+                });
+                y += 44;
+            }
+
+            drawRow('Tổng chi phí khấu trừ:', formatMoney(calc.totalExpense), {
+                leftFont: `500 26px ${FONT}`,
+                rightFont: `700 26px ${FONT}`
+            });
+            y += 38;
+
+            if (expenseItems.length === 0) {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#64748b';
+                ctx.font = `italic 22px ${FONT}`;
+                ctx.fillText('- Không có chi phí phát sinh', PAD + 22, y);
+                y += 38;
+            } else {
+                expenseItems.forEach(item => {
+                    drawRow(`- ${item.label} :`, formatMoney(item.val), {
+                        indent: 22,
+                        leftFont: `500 23px ${FONT}`,
+                        rightFont: `600 23px ${FONT}`,
+                        leftColor: '#334155',
+                        rightColor: '#334155'
+                    });
+                    y += 38;
+                });
+            }
+
+            y += 8;
+            drawDivider('#94a3b8', 2.5);
+            y += 48;
+
+            // 3. TIỀN PHẢI NỘP (+ cảnh báo nếu âm)
+            drawRow('TIỀN PHẢI NỘP:', formatMoney(calc.finalAmount), {
+                leftFont: `800 30px ${FONT}`,
+                rightFont: `800 34px ${FONT}`,
+                leftColor: '#07145c',
+                rightColor: isNegative ? '#dc2626' : '#f05a17'
+            });
+
+            if (isNegative) {
+                y += 36;
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#dc2626';
+                ctx.font = `italic 600 23px ${FONT}`;
+                ctx.fillText('(Đang dư tiền, kiểm tra lại số liệu)', W - PAD, y);
+            }
+
+            // 4. Phần ký tên
+            y += 74;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#07145c';
+            ctx.font = `700 24px ${FONT}`;
+            ctx.fillText('Người lập phiếu', PAD + CONTENT_W * 0.25, y);
+            ctx.fillText('Thủ quỹ / Người nhận tiền', PAD + CONTENT_W * 0.75, y);
+
+            y += 140;
+            ctx.fillStyle = '#64748b';
+            ctx.font = `italic 21px ${FONT}`;
+            ctx.fillText('(Ký, ghi rõ họ tên)', PAD + CONTENT_W * 0.25, y);
+            ctx.fillText('(Ký, ghi rõ họ tên)', PAD + CONTENT_W * 0.75, y);
+
+            return { canvas, shiftDate };
+        }
+
+        function openReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            const imgEl = document.getElementById('receipt-preview-img');
+            const directPrintBtn = document.getElementById('btn-browser-print');
+
+            // Ẩn nút "In trình duyệt" trong chế độ Home Screen iOS vì WebKit chặn window.print()
+            if (directPrintBtn) {
+                const hideDirectPrint = isIOSDevice && isStandaloneApp;
+                directPrintBtn.classList.toggle('hidden', hideDirectPrint);
+                if (directPrintBtn.parentElement) {
+                    directPrintBtn.parentElement.classList.toggle('grid-cols-2', !hideDirectPrint);
+                    directPrintBtn.parentElement.classList.toggle('grid-cols-1', hideDirectPrint);
+                }
+            }
+
+            const { canvas, shiftDate } = buildReceiptCanvas();
+            const safeDate = shiftDate.replace(/\//g, '-');
+            const filename = `Phieu-Nop-Tien-${safeDate}.png`;
+
+            if (currentReceiptUrl) {
+                URL.revokeObjectURL(currentReceiptUrl);
+                currentReceiptUrl = null;
+            }
+            currentReceiptFile = null;
+
+            imgEl.src = canvas.toDataURL('image/png');
+            canvas.toBlob(blob => {
+                if (!blob) return;
+                currentReceiptUrl = URL.createObjectURL(blob);
+                try {
+                    currentReceiptFile = new File([blob], filename, { type: 'image/png' });
+                } catch (e) {
+                    currentReceiptFile = null;
+                }
+            }, 'image/png');
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function shareOrDownloadReceipt() {
+            const shiftDate = (document.getElementById('shift-date').value || getFormattedTodayDDMMYYYY()).replace(/\//g, '-');
+            const filename = `Phieu-Nop-Tien-${shiftDate}.png`;
+
+            // 1. Ưu tiên Share Sheet gốc của iPhone/Android (hỗ trợ AirPrint, Lưu ảnh, Gửi Zalo...)
+            if (currentReceiptFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [currentReceiptFile] }))) {
+                try {
+                    await navigator.share({
+                        files: [currentReceiptFile],
+                        title: `Phiếu Nộp Tiền ${shiftDate}`
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // 2. Fallback: tải ảnh PNG trực tiếp
+            const imgEl = document.getElementById('receipt-preview-img');
+            const href = currentReceiptUrl || (imgEl && imgEl.src);
+            if (href) {
+                const a = document.createElement('a');
+                a.href = href;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('💾 Đã lưu ảnh phiếu nộp tiền!');
+            } else {
+                showToast('Hãy nhấn giữ vào ảnh phiếu để lưu hoặc in!');
+            }
+        }
+
+        function triggerDirectPrint() {
+            closeReceiptModal();
+            setTimeout(() => {
+                window.print();
+            }, 120);
+        }
+
         function printReceipt() {
             closeNumpad();
             calculate();
-            window.print();
+            // Trên iPhone Home Screen / Mobile mở khung xem trước + Xuất ảnh chia sẻ/AirPrint; trên máy tính in thẳng
+            if (isMobileDevice || isStandaloneApp) {
+                openReceiptModal();
+            } else {
+                window.print();
+            }
         }
 
         function copyHtmlFallback(html) {
