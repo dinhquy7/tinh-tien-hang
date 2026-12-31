@@ -91,6 +91,22 @@
             color: #94a3b8 !important;
         }
 
+        /* Cảnh báo lỗi khi Số cuối < Số đầu */
+        .input-meter-error {
+            border-color: #dc2626 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.22) !important;
+        }
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+        .shake-error {
+            animation: shakeX 0.32s ease;
+        }
+
         /* 3. Nút dán ảnh SCADA chỉ hiện trên mobile/tablet, ẩn trên Chrome máy tính */
         .mobile-only-paste-btn {
             display: none;
@@ -964,6 +980,7 @@
 
         function openNumpadFor(input) {
             if (!isMobileDevice || !input || input.disabled) return;
+            if (isBlockedByMeterError(input)) return;
             if (activeNumpadInput && activeNumpadInput !== input) {
                 activeNumpadInput.classList.remove('numpad-active');
             }
@@ -1028,7 +1045,87 @@
             return true;
         }
 
-        // Kiểm tra tất cả các vòi đang chọn đã có đủ số liệu công tơ (Đầu + Cuối hoặc Lượng bán gõ tay) hay chưa
+        // Kiểm tra một dòng vòi bơm có bị lỗi Số cuối < Số đầu không
+        function getRowMeterError(row) {
+            if (!row || row.getAttribute('data-manual-vol') === 'true') return null;
+            const startInput = row.querySelector('.nozzle-start');
+            const endInput = row.querySelector('.nozzle-end');
+            if (!startInput || !endInput) return null;
+            const startStr = startInput.value.trim();
+            const endStr = endInput.value.trim();
+            if (startStr === '' || endStr === '') return null;
+
+            const startVal = parseNum(startStr);
+            const endVal = parseNum(endStr);
+            if (endVal < startVal) {
+                const lastMeter = row.getAttribute('data-last-meter') || 'end';
+                const targetInput = lastMeter === 'start' ? startInput : endInput;
+                const name = row.querySelector('.nozzle-name')?.value || 'Vòi bơm';
+                return { row, startInput, endInput, targetInput, lastMeter, startVal, endVal, name };
+            }
+            return null;
+        }
+
+        function getAllMeterErrors() {
+            const errors = [];
+            document.querySelectorAll('#nozzles-container .nozzle-row').forEach(row => {
+                const err = getRowMeterError(row);
+                if (err) errors.push(err);
+            });
+            return errors;
+        }
+
+        function triggerShakeError(el) {
+            if (!el) return;
+            el.classList.remove('shake-error');
+            void el.offsetWidth;
+            el.classList.add('shake-error');
+        }
+
+        function alertMeterError(err) {
+            if (!err) return;
+            const lockedByScada = err.targetInput.disabled;
+            const msg = lockedByScada
+                ? `⚠️ ${err.name}: Số cuối nhỏ hơn Số đầu! Hãy bấm "Xóa ảnh" SCADA để dán/nhập lại.`
+                : `⚠️ ${err.name}: Số cuối phải lớn hơn Số đầu! Vui lòng kiểm tra lại.`;
+            showToast(msg, 3000);
+            triggerShakeError(err.targetInput);
+            err.row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (!lockedByScada) {
+                if (isMobileDevice) {
+                    if (activeNumpadInput !== err.targetInput) {
+                        if (activeNumpadInput) activeNumpadInput.classList.remove('numpad-active');
+                        activeNumpadInput = err.targetInput;
+                        activeNumpadInput.classList.add('numpad-active');
+                        document.getElementById('numpad-field-label').textContent = err.targetInput.getAttribute('data-label') || 'Đang nhập số';
+                        document.getElementById('custom-numpad').classList.add('open');
+                        document.body.classList.add('numpad-open');
+                    }
+                } else {
+                    err.targetInput.focus();
+                }
+            } else {
+                closeNumpad();
+            }
+        }
+
+        // Chặn chuyển sang nhập ô khác (chi phí / vòi khác) khi đang có vòi lỗi Số cuối < Số đầu
+        function isBlockedByMeterError(targetInput) {
+            const errors = getAllMeterErrors();
+            if (errors.length === 0) return false;
+            const firstErr = errors[0];
+
+            // Cho phép người dùng sửa lại Số đầu hoặc Số cuối ngay trên dòng đang bị lỗi
+            const targetRow = targetInput.closest && targetInput.closest('.nozzle-row');
+            if (targetRow && errors.some(e => e.row === targetRow) && (targetInput.classList.contains('nozzle-start') || targetInput.classList.contains('nozzle-end'))) {
+                return false;
+            }
+
+            alertMeterError(firstErr);
+            return true;
+        }
+
+        // Kiểm tra tất cả các vòi đang chọn đã có đủ số liệu công tơ hợp lệ (Đầu <= Cuối hoặc Lượng bán gõ tay) hay chưa
         function areAllNozzlesCompleted() {
             const rows = Array.from(document.querySelectorAll('#nozzles-container .nozzle-row'));
             if (rows.length === 0) return false;
@@ -1039,7 +1136,7 @@
                 }
                 const startVal = row.querySelector('.nozzle-start')?.value.trim() || '';
                 const endVal = row.querySelector('.nozzle-end')?.value.trim() || '';
-                return startVal !== '' && endVal !== '';
+                return startVal !== '' && endVal !== '' && parseNum(endVal) >= parseNum(startVal);
             });
         }
 
@@ -1093,8 +1190,14 @@
                 return;
             }
 
-            // 4. Số đầu / Số cuối các vòi bơm: nếu đã nhập đủ toàn bộ công tơ -> nhảy sang Thẻ ngân hàng; ngược lại nhảy vòng tròn giữa các ô chưa khóa
+            // 4. Số đầu / Số cuối các vòi bơm: chặn chuyển ô nếu dòng hiện tại có Số cuối < Số đầu; đủ công tơ hợp lệ -> nhảy sang Thẻ ngân hàng
             if (currentInput.classList.contains('nozzle-start') || currentInput.classList.contains('nozzle-end')) {
+                const currentRow = currentInput.closest('.nozzle-row');
+                const rowErr = getRowMeterError(currentRow);
+                if (rowErr) {
+                    alertMeterError(rowErr);
+                    return;
+                }
                 if (areAllNozzlesCompleted()) {
                     focusFirstExpenseCard();
                     return;
@@ -1361,6 +1464,24 @@
         }
 
         function setupGlobalEnterNavigation() {
+            // Chặn focus sang ô khác (chi phí / vòi khác) trên Desktop khi đang có lỗi Số cuối < Số đầu
+            document.addEventListener('focusin', function(event) {
+                const target = event.target;
+                if (!target || target.tagName !== 'INPUT') return;
+                if (
+                    target.classList.contains('main-expense-input') ||
+                    target.classList.contains('exp-name') ||
+                    target.classList.contains('exp-val') ||
+                    target.classList.contains('nozzle-start') ||
+                    target.classList.contains('nozzle-end') ||
+                    target.classList.contains('nozzle-vol')
+                ) {
+                    if (isBlockedByMeterError(target)) {
+                        target.blur();
+                    }
+                }
+            });
+
             document.addEventListener('keydown', function(event) {
                 if (event.key !== 'Enter') return;
                 const target = event.target;
@@ -1889,6 +2010,7 @@
                     const code = String(4200 + Number(id));
                     if (parsedMap[code]) {
                         row.setAttribute('data-manual-vol', 'false');
+                        row.setAttribute('data-last-meter', type);
                         const targetInput = row.querySelector(targetClass);
                         if (targetInput) {
                             targetInput.value = parsedMap[code];
@@ -1898,14 +2020,23 @@
                 });
 
                 calculate();
+
+                const meterErrors = getAllMeterErrors();
+                if (meterErrors.length > 0) {
+                    const badNames = meterErrors.map(e => e.name).join(', ');
+                    statusEl.textContent = `⚠️ Lỗi: Số cuối < Số đầu (${badNames}). Hãy xóa ảnh để dán/nhập lại!`;
+                    alertMeterError(meterErrors[0]);
+                    return;
+                }
+
                 statusEl.textContent = filledCount > 0
                     ? `Đã điền ${filledCount} vòi vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
                     : `Đã đọc ảnh nhưng chưa khớp vòi đang chọn.`;
 
-                // Nếu sau khi dán/đọc ảnh SCADA đã có đủ toàn bộ số công tơ -> chuyển con trỏ ngay xuống ô Thẻ ngân hàng
+                // Nếu sau khi dán/đọc ảnh SCADA đã có đủ toàn bộ số công tơ hợp lệ -> chuyển con trỏ ngay xuống ô Thẻ ngân hàng
                 if (filledCount > 0 && areAllNozzlesCompleted()) {
                     setTimeout(() => {
-                        if (areAllNozzlesCompleted()) {
+                        if (areAllNozzlesCompleted() && getAllMeterErrors().length === 0) {
                             focusFirstExpenseCard();
                         }
                     }, 120);
@@ -2020,6 +2151,7 @@
                                            oninput="onManualVolInput(this)">
                                 </div>
                             </div>
+                            <div class="nozzle-meter-error hidden text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 leading-snug"></div>
                         </div>
                     `;
                 }
@@ -2033,6 +2165,7 @@
         function onMeterInput(inputEl) {
             const row = inputEl.closest('.nozzle-row');
             row.setAttribute('data-manual-vol', 'false');
+            row.setAttribute('data-last-meter', inputEl.classList.contains('nozzle-start') ? 'start' : 'end');
             calculate();
         }
 
@@ -2064,6 +2197,11 @@
 
         // 2. Ô "Tên khoản chi..." dùng bàn phím văn bản bình thường; ô số tiền dùng bàn phím số tùy chỉnh
         function addCustomExpenseField(focusName = true) {
+            const meterErrors = getAllMeterErrors();
+            if (meterErrors.length > 0) {
+                alertMeterError(meterErrors[0]);
+                return null;
+            }
             const container = document.getElementById('custom-expenses');
             const currentItems = container.querySelectorAll('.custom-exp-item');
 
@@ -2139,18 +2277,51 @@
             rows.forEach(row => {
                 const isManualVol = row.getAttribute('data-manual-vol') === 'true';
                 const price = parseNum(row.querySelector('.nozzle-price').value);
+                const startInput = row.querySelector('.nozzle-start');
+                const endInput = row.querySelector('.nozzle-end');
                 const volInput = row.querySelector('.nozzle-vol');
+                const errBox = row.querySelector('.nozzle-meter-error');
                 let vol = 0;
+
+                if (startInput) startInput.classList.remove('input-meter-error');
+                if (endInput) endInput.classList.remove('input-meter-error');
+                if (errBox) {
+                    errBox.classList.add('hidden');
+                    errBox.textContent = '';
+                }
 
                 if (isManualVol) {
                     vol = parseNum(volInput.value);
                     if (vol < 0) vol = 0;
+                    volInput.placeholder = '0.000';
                 } else {
-                    const start = parseNum(row.querySelector('.nozzle-start').value);
-                    const end = parseNum(row.querySelector('.nozzle-end').value);
-                    vol = end - start;
-                    if (vol < 0) vol = 0;
-                    volInput.value = vol > 0 ? vol.toFixed(3) : '';
+                    const startStr = startInput.value.trim();
+                    const endStr = endInput.value.trim();
+                    const start = parseNum(startStr);
+                    const end = parseNum(endStr);
+
+                    if (startStr !== '' && endStr !== '' && end < start) {
+                        const lastMeter = row.getAttribute('data-last-meter') || 'end';
+                        const offendingInput = lastMeter === 'start' ? startInput : endInput;
+                        offendingInput.classList.add('input-meter-error');
+
+                        if (errBox) {
+                            const lockedByScada = offendingInput.disabled;
+                            errBox.textContent = lockedByScada
+                                ? `⚠️ Số cuối (${endStr}) nhỏ hơn Số đầu (${startStr})! Hãy bấm "Xóa ảnh" SCADA để dán hoặc nhập lại.`
+                                : `⚠️ Số cuối (${endStr}) không được nhỏ hơn Số đầu (${startStr})! Vui lòng sửa lại ô đang báo đỏ.`;
+                            errBox.classList.remove('hidden');
+                        }
+
+                        vol = 0;
+                        volInput.value = '';
+                        volInput.placeholder = 'Lỗi!';
+                    } else {
+                        vol = end - start;
+                        if (vol < 0) vol = 0;
+                        volInput.value = vol > 0 ? vol.toFixed(3) : '';
+                        volInput.placeholder = '0.000';
+                    }
                 }
 
                 totalRevenue += vol * price;
@@ -2680,6 +2851,11 @@
         function printReceipt() {
             closeNumpad();
             calculate();
+            const errors = getAllMeterErrors();
+            if (errors.length > 0) {
+                alertMeterError(errors[0]);
+                return;
+            }
             // Trên iPhone Home Screen / Mobile mở khung xem trước + Xuất ảnh chia sẻ/AirPrint; trên máy tính in thẳng
             if (isMobileDevice || isStandaloneApp) {
                 openReceiptModal();
@@ -2711,6 +2887,12 @@
 
         async function copyReport() {
             closeNumpad();
+            calculate();
+            const errors = getAllMeterErrors();
+            if (errors.length > 0) {
+                alertMeterError(errors[0]);
+                return;
+            }
             const { plain, html } = generateReportPayload();
 
             // Ưu tiên Clipboard API (trên HTTPS / PWA) ghi cả text/html (giữ in đậm) và text/plain
