@@ -1021,8 +1021,35 @@
                 }
             } else {
                 target.focus();
+                if (typeof target.scrollIntoView === 'function') {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
             }
             return true;
+        }
+
+        // Kiểm tra tất cả các vòi đang chọn đã có đủ số liệu công tơ (Đầu + Cuối hoặc Lượng bán gõ tay) hay chưa
+        function areAllNozzlesCompleted() {
+            const rows = Array.from(document.querySelectorAll('#nozzles-container .nozzle-row'));
+            if (rows.length === 0) return false;
+            return rows.every(row => {
+                const isManualVol = row.getAttribute('data-manual-vol') === 'true';
+                if (isManualVol) {
+                    return (row.querySelector('.nozzle-vol')?.value.trim() || '') !== '';
+                }
+                const startVal = row.querySelector('.nozzle-start')?.value.trim() || '';
+                const endVal = row.querySelector('.nozzle-end')?.value.trim() || '';
+                return startVal !== '' && endVal !== '';
+            });
+        }
+
+        function focusFirstExpenseCard() {
+            const cardInput = document.getElementById('exp-card');
+            if (cardInput && !cardInput.disabled) {
+                focusInputSmart(cardInput);
+                return true;
+            }
+            return false;
         }
 
         // Điều hướng thông minh khi nhấn phím Enter (Desktop) hoặc phím "Xong" (Mobile)
@@ -1066,8 +1093,12 @@
                 return;
             }
 
-            // 4. Số đầu / Số cuối các vòi bơm: nhảy vòng tròn giữa các ô Số đầu - Số cuối chưa bị khóa (bỏ qua ô Lượng bán)
+            // 4. Số đầu / Số cuối các vòi bơm: nếu đã nhập đủ toàn bộ công tơ -> nhảy sang Thẻ ngân hàng; ngược lại nhảy vòng tròn giữa các ô chưa khóa
             if (currentInput.classList.contains('nozzle-start') || currentInput.classList.contains('nozzle-end')) {
+                if (areAllNozzlesCompleted()) {
+                    focusFirstExpenseCard();
+                    return;
+                }
                 const list = Array.from(document.querySelectorAll('#nozzles-container .nozzle-start, #nozzles-container .nozzle-end'))
                     .filter(el => !el.disabled);
                 const idx = list.indexOf(currentInput);
@@ -1079,8 +1110,12 @@
                 return;
             }
 
-            // 5. Lượng bán trực tiếp: nhảy vòng tròn giữa các ô Lượng bán chưa bị khóa
+            // 5. Lượng bán trực tiếp: nếu đã nhập đủ toàn bộ các vòi -> nhảy sang Thẻ ngân hàng; ngược lại nhảy vòng tròn giữa các ô Lượng bán
             if (currentInput.classList.contains('nozzle-vol')) {
+                if (areAllNozzlesCompleted()) {
+                    focusFirstExpenseCard();
+                    return;
+                }
                 const list = Array.from(document.querySelectorAll('#nozzles-container .nozzle-vol'))
                     .filter(el => !el.disabled);
                 const idx = list.indexOf(currentInput);
@@ -1866,6 +1901,15 @@
                 statusEl.textContent = filledCount > 0
                     ? `Đã điền ${filledCount} vòi vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
                     : `Đã đọc ảnh nhưng chưa khớp vòi đang chọn.`;
+
+                // Nếu sau khi dán/đọc ảnh SCADA đã có đủ toàn bộ số công tơ -> chuyển con trỏ ngay xuống ô Thẻ ngân hàng
+                if (filledCount > 0 && areAllNozzlesCompleted()) {
+                    setTimeout(() => {
+                        if (areAllNozzlesCompleted()) {
+                            focusFirstExpenseCard();
+                        }
+                    }, 120);
+                }
             } catch (err) {
                 if (mySession !== scadaSession[type]) return;
                 statusEl.textContent = 'Lỗi nhận diện: ' + err.message;
