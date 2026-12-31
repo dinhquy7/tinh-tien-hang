@@ -98,6 +98,11 @@
         .desktop-only-drop {
             display: block;
         }
+        .desktop-only-drop.hidden,
+        #scada-actions-start.hidden,
+        #scada-actions-end.hidden {
+            display: none !important;
+        }
         @media (hover: none), (pointer: coarse) {
             .mobile-only-paste-btn {
                 display: inline-flex;
@@ -430,9 +435,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 pt-3 border-t border-slate-200 md:divide-x md:divide-slate-200">
                         <!-- Ô SCADA ĐẦU -->
                         <div class="space-y-1.5 bg-slate-50/80 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-slate-200/80 md:border-0">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2 min-h-[28px]">
                                 <span class="text-xs font-extrabold text-[#07145c]">SCADA ĐẦU</span>
-                                <div class="flex items-center gap-1.5">
+                                <div id="scada-actions-start" class="flex items-center gap-1.5">
                                     <button type="button" onclick="pasteScadaFromClipboard('start')"
                                             class="mobile-only-paste-btn items-center gap-1 text-[11px] font-bold bg-white border border-[#07145c] text-[#07145c] active:bg-blue-50 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
                                         <span>📋 Dán ảnh</span>
@@ -442,6 +447,7 @@
                                         <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'start')">
                                     </label>
                                 </div>
+                                <span id="scada-manual-note-start" class="hidden text-[11px] italic text-slate-400 font-medium">Đang nhập tay</span>
                             </div>
 
                             <div id="scada-drop-start" tabindex="0" onclick="this.focus()" onpaste="handleScadaPaste(event, 'start')"
@@ -463,9 +469,9 @@
 
                         <!-- Ô SCADA CUỐI -->
                         <div class="space-y-1.5 bg-orange-50/40 md:bg-transparent p-2.5 md:p-0 md:pl-4 rounded-xl border border-orange-200/70 md:border-0">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2 min-h-[28px]">
                                 <span class="text-xs font-extrabold text-[#f05a17]">SCADA CUỐI</span>
-                                <div class="flex items-center gap-1.5">
+                                <div id="scada-actions-end" class="flex items-center gap-1.5">
                                     <button type="button" onclick="pasteScadaFromClipboard('end')"
                                             class="mobile-only-paste-btn items-center gap-1 text-[11px] font-bold bg-white border border-[#f05a17] text-[#f05a17] active:bg-orange-50 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
                                         <span>📋 Dán ảnh</span>
@@ -475,6 +481,7 @@
                                         <input type="file" accept="image/*" hidden onchange="onScadaFileChange(event, 'end')">
                                     </label>
                                 </div>
+                                <span id="scada-manual-note-end" class="hidden text-[11px] italic text-slate-400 font-medium">Đang nhập tay</span>
                             </div>
 
                             <div id="scada-drop-end" tabindex="0" onclick="this.focus()" onpaste="handleScadaPaste(event, 'end')"
@@ -605,9 +612,14 @@
                             <span class="text-blue-200">Tổng chi phí khấu trừ:</span>
                             <span id="total-expense" class="font-semibold text-orange-300 text-base">0 ₫</span>
                         </div>
-                        <div class="border-t border-white/20 pt-2.5 flex justify-between items-center text-lg sm:text-xl font-extrabold">
-                            <span>TIỀN PHẢI NỘP:</span>
-                            <span id="final-amount" class="text-[#ff7b39] text-xl sm:text-2xl">0 ₫</span>
+                        <div class="border-t border-white/20 pt-2.5">
+                            <div class="flex justify-between items-center text-lg sm:text-xl font-extrabold">
+                                <span>TIỀN PHẢI NỘP:</span>
+                                <span id="final-amount" class="text-[#ff7b39] text-xl sm:text-2xl">0 ₫</span>
+                            </div>
+                            <div id="final-negative-warning" class="hidden text-right text-xs italic text-amber-200 font-medium mt-1">
+                                (Đang dư tiền, kiểm tra lại số liệu)
+                            </div>
                         </div>
                     </div>
 
@@ -651,9 +663,14 @@
                 </div>
                 <!-- Danh sách chi tiết từng mục chi phí ca -->
                 <div id="print-expenses-list" class="pl-3 space-y-0.5 text-slate-700"></div>
-                <div class="pt-2 mt-2 border-t border-slate-300 flex justify-between text-sm font-extrabold">
-                    <span>TIỀN PHẢI NỘP:</span>
-                    <span id="print-final" class="text-[#f05a17]"></span>
+                <div class="pt-2 mt-2 border-t border-slate-300">
+                    <div class="flex justify-between text-sm font-extrabold">
+                        <span>TIỀN PHẢI NỘP:</span>
+                        <span id="print-final" class="text-[#f05a17]"></span>
+                    </div>
+                    <div id="print-negative-warning" class="hidden text-right text-xs italic text-red-600 font-medium mt-0.5">
+                        (Đang dư tiền, kiểm tra lại số liệu)
+                    </div>
                 </div>
             </div>
             <div class="grid grid-cols-2 pt-12 text-center text-xs font-semibold">
@@ -1328,11 +1345,40 @@
                 setNozzleFieldLocked(endInput, endLabel, 'Số cuối', lockEnd, false);
                 setNozzleFieldLocked(volInput, volLabel, 'Lượng bán (L)', lockVol, true);
             });
+
+            updateScadaControlsVisibility();
+        }
+
+        // Ẩn nút Dán ảnh / Chọn ảnh & khung Ctrl+V SCADA khi người dùng đang nhập liệu bằng tay; chỉ hiện khi ô công tơ tương ứng trống
+        function isScadaBlockedByManual(type) {
+            if (scadaLoaded[type]) return false;
+            const rows = Array.from(document.querySelectorAll('#nozzles-container .nozzle-row'));
+            const hasManualVol = rows.some(row => row.getAttribute('data-manual-vol') === 'true' && (row.querySelector('.nozzle-vol')?.value.trim() || '') !== '');
+            if (hasManualVol) return true;
+
+            const selector = type === 'start' ? '.nozzle-start' : '.nozzle-end';
+            return rows.some(row => (row.querySelector(selector)?.value.trim() || '') !== '');
+        }
+
+        function updateScadaControlsVisibility() {
+            ['start', 'end'].forEach(type => {
+                const blocked = isScadaBlockedByManual(type);
+                const actionsEl = document.getElementById(`scada-actions-${type}`);
+                const noteEl = document.getElementById(`scada-manual-note-${type}`);
+                const dropEl = document.getElementById(`scada-drop-${type}`);
+
+                if (actionsEl) actionsEl.classList.toggle('hidden', blocked);
+                if (noteEl) noteEl.classList.toggle('hidden', !blocked);
+                if (dropEl && !scadaLoaded[type]) {
+                    dropEl.classList.toggle('hidden', blocked);
+                }
+            });
         }
 
         // --- 3. Xử lý SCADA ĐẦU / CUỐI (gồm nút Dán ảnh cho Mobile) ---
         async function pasteScadaFromClipboard(type) {
             closeNumpad();
+            if (isScadaBlockedByManual(type)) return;
             const statusEl = document.getElementById(`scada-status-${type}`);
 
             if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
@@ -1415,6 +1461,10 @@
         }
 
         function onScadaFileChange(event, type) {
+            if (isScadaBlockedByManual(type)) {
+                event.target.value = '';
+                return;
+            }
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -1424,6 +1474,7 @@
         }
 
         function handleScadaPaste(event, type) {
+            if (isScadaBlockedByManual(type)) return;
             const clipboardData = event.clipboardData || (event.originalEvent && event.originalEvent.clipboardData);
             if (!clipboardData || !clipboardData.items) return;
             for (let item of clipboardData.items) {
@@ -2049,6 +2100,10 @@
             document.getElementById('total-revenue').innerText = formatMoney(totalRevenue);
             document.getElementById('total-expense').innerText = formatMoney(totalExpense);
             document.getElementById('final-amount').innerText = formatMoney(finalAmount);
+            const negWarnEl = document.getElementById('final-negative-warning');
+            if (negWarnEl) {
+                negWarnEl.classList.toggle('hidden', Math.round(finalAmount) >= 0);
+            }
 
             updatePrintData(totalRevenue, totalExpense, incomingExp, finalAmount, expDetails);
             applyNozzleLockStates();
@@ -2081,7 +2136,7 @@
                     nozzleHtml += `<div>`;
                     nozzleHtml += `<div>• ${escapeHtml(name)}</div>`;
                     if (isManualVol) {
-                        nozzleHtml += `<div>Bán: <b>${vol.toFixed(3)}</b> L (Nhập trực tiếp)</div>`;
+                        nozzleHtml += `<div>Bán: <b>${vol.toFixed(3)}</b> L (gõ tay)</div>`;
                     } else {
                         nozzleHtml += `<div>${escapeHtml(start)} - ${escapeHtml(end)} | Bán: <b>${vol.toFixed(3)}</b> L</div>`;
                     }
@@ -2112,6 +2167,10 @@
             }
 
             document.getElementById('print-final').innerText = formatMoney(final);
+            const printNegWarn = document.getElementById('print-negative-warning');
+            if (printNegWarn) {
+                printNegWarn.classList.toggle('hidden', Math.round(final) >= 0);
+            }
         }
 
         // 6. Tạo nội dung Sao chép báo cáo (cả Plain Text và Rich HTML để giữ in đậm cân đối như hình)
@@ -2145,8 +2204,8 @@
                     pushLine(`• ${name}`);
                     if (isManualVol) {
                         pushLine(
-                            `Bán: ${volStr} L (Nhập trực tiếp)`,
-                            `Bán: <b>${volStr}</b> L (Nhập trực tiếp)`
+                            `Bán: ${volStr} L (gõ tay)`,
+                            `Bán: <b>${volStr}</b> L (gõ tay)`
                         );
                     } else {
                         pushLine(
@@ -2175,6 +2234,12 @@
                 `👉 TIỀN PHẢI NỘP: ${finalStr}`,
                 `👉 TIỀN PHẢI NỘP: <b>${escapeHtml(finalStr)}</b>`
             );
+            if (Math.round(calc.finalAmount) < 0) {
+                pushLine(
+                    `(Đang dư tiền, kiểm tra lại số liệu)`,
+                    `<i>(Đang dư tiền, kiểm tra lại số liệu)</i>`
+                );
+            }
 
             return {
                 plain: plainLines.join('\n'),
