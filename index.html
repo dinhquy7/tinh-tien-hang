@@ -1970,69 +1970,135 @@
             return grid;
         }
 
-        // Tìm viền trái & phải của khung trong chứa số công tơ để cắt sạch đường kẻ đứng
-        function findInnerFrameHorizontalBounds(imgEl, box) {
-            const scanW = Math.max(4, Math.min(Math.round(box.w), 300));
-            const scanY = Math.round(box.y + box.h * 0.34);
-            const scanH = Math.max(4, Math.round(box.h * 0.52));
-            const ratioX = box.w / scanW;
+        // Dò chính xác khung trong (viền trái, viền phải) và dải dọc chính xác của dòng số công tơ (c.tơ)
+        function findInnerFrameAndCtoBounds(imgEl, box) {
+            const bw = Math.max(10, Math.round(box.w));
+            const bh = Math.max(10, Math.round(box.h));
 
             const c = document.createElement('canvas');
-            c.width = scanW;
-            c.height = scanH;
+            c.width = bw;
+            c.height = bh;
             const ctx = c.getContext('2d');
-            ctx.drawImage(imgEl, box.x, scanY, box.w, scanH, 0, 0, scanW, scanH);
-            const d = ctx.getImageData(0, 0, scanW, scanH).data;
+            ctx.drawImage(imgEl, box.x, box.y, box.w, box.h, 0, 0, bw, bh);
+            const d = ctx.getImageData(0, 0, bw, bh).data;
 
-            const colBrightRatio = new Float32Array(scanW);
-            for (let x = 0; x < scanW; x++) {
-                let brightCount = 0;
-                for (let y = 0; y < scanH; y++) {
-                    const idx = (y * scanW + x) * 4;
-                    const gray = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-                    if (gray > 115) brightCount++;
+            const grayAt = (x, y) => {
+                const idx = (y * bw + x) * 4;
+                return 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+            };
+
+            // 1. Tìm viền đứng bên trái (1%..20%) & bên phải (58%..90%) bằng độ sáng > 85
+            const scanY1 = Math.round(bh * 0.34);
+            const scanY2 = Math.round(bh * 0.84);
+            const scanH = Math.max(4, scanY2 - scanY1);
+
+            const colBrightRatio = new Float32Array(bw);
+            for (let x = 0; x < bw; x++) {
+                let cnt = 0;
+                for (let y = scanY1; y < scanY2; y++) {
+                    if (grayAt(x, y) > 85) cnt++;
                 }
-                colBrightRatio[x] = brightCount / scanH;
+                colBrightRatio[x] = cnt / scanH;
             }
 
-            // Quét viền đứng bên trái (trong khoảng 2%..22% chiều rộng thẻ)
-            let leftInset = Math.max(2, Math.round(box.w * 0.04));
+            let leftInset = Math.max(2, Math.round(bw * 0.04));
             let leftBorderEnd = -1;
-            const leftMin = Math.max(2, Math.round(scanW * 0.02));
-            const leftMax = Math.round(scanW * 0.22);
-            for (let x = leftMin; x < leftMax; x++) {
+            const leftMax = Math.round(bw * 0.20);
+            for (let x = 1; x < leftMax; x++) {
                 if (colBrightRatio[x] > 0.72) {
                     leftBorderEnd = x;
                 } else if (leftBorderEnd !== -1) {
-                    leftInset = Math.round((leftBorderEnd + 2) * ratioX);
+                    leftInset = leftBorderEnd + 1;
                     break;
                 }
             }
 
-            // Quét từ phải sang trái để bắt đúng đường kẻ đứng bên phải khung số (không bao giờ cắt nhầm chữ số cuối)
-            let rightLimit = Math.round(box.w * 0.85);
-            const rightMin = Math.round(scanW * 0.70);
-            const rightMax = Math.round(scanW * 0.94);
+            // Quét từ phải sang trái (90% về 58%) để bắt đúng đường kẻ đứng bên phải (kể cả số 12 ký tự như 1,338,206.79 ở ~67%)
+            let rightLimit = Math.round(bw * 0.725);
+            const rightMin = Math.round(bw * 0.58);
+            const rightMax = Math.min(bw - 2, Math.round(bw * 0.90));
             for (let x = rightMax; x >= rightMin; x--) {
                 if (colBrightRatio[x] > 0.78) {
-                    let leftEdgeOfRightBorder = x;
-                    while (leftEdgeOfRightBorder > rightMin && colBrightRatio[leftEdgeOfRightBorder - 1] > 0.78) {
-                        leftEdgeOfRightBorder--;
+                    let borderLeft = x;
+                    while (borderLeft > rightMin && colBrightRatio[borderLeft - 1] > 0.78) {
+                        borderLeft--;
                     }
-                    rightLimit = Math.max(leftInset + 20, Math.round((leftEdgeOfRightBorder - 2) * ratioX));
+                    rightLimit = Math.max(leftInset + 20, borderLeft - 1);
                     break;
                 }
             }
 
-            return { leftInset, rightLimit };
+            // 2. Tìm đường kẻ ngang đáy khung trong (từ 97% ngược lên 76%)
+            const innerW = Math.max(4, rightLimit - leftInset);
+            let bottomBorderY = Math.round(bh * 0.90);
+            const yBotStart = Math.min(bh - 2, Math.round(bh * 0.97));
+            const yBotEnd = Math.round(bh * 0.76);
+            for (let y = yBotStart; y >= yBotEnd; y--) {
+                let borderCnt = 0;
+                let maxG = 0;
+                for (let x = leftInset + 1; x < rightLimit - 1; x++) {
+                    const g = grayAt(x, y);
+                    if (g > maxG) maxG = g;
+                    if (g > 85) borderCnt++;
+                }
+                if (borderCnt >= innerW * 0.55 && maxG < 210) {
+                    bottomBorderY = y;
+                    break;
+                }
+            }
+
+            // 3. Chiếu ngang tìm đúng dải dòng chữ cuối cùng (dòng c.tơ) nằm phía trên bottomBorderY — tuyệt đối không dính dòng trên!
+            let ctoTop = Math.round(bh * 0.72);
+            let ctoBottom = Math.max(ctoTop + 8, bottomBorderY - 2);
+            let foundBottom = -1;
+            let foundTop = -1;
+            const yTextMin = Math.round(bh * 0.58);
+
+            for (let y = bottomBorderY - 1; y >= yTextMin; y--) {
+                let bright145 = 0;
+                let maxG = 0;
+                for (let x = leftInset; x < rightLimit; x++) {
+                    const g = grayAt(x, y);
+                    if (g > maxG) maxG = g;
+                    if (g > 145) bright145++;
+                }
+                const isTextRow = (bright145 >= 3) || (foundBottom !== -1 && maxG >= 200);
+                if (isTextRow) {
+                    if (foundBottom === -1) foundBottom = y;
+                    foundTop = y;
+                } else if (foundBottom !== -1) {
+                    // Đã gặp khe tối tách biệt giữa dòng c.tơ và dòng tiền phía trên -> dừng ngay!
+                    if (foundBottom - foundTop >= 6) {
+                        break;
+                    } else {
+                        // Nhiễu nhỏ 1-2px, tìm tiếp lên trên
+                        foundBottom = -1;
+                        foundTop = -1;
+                    }
+                }
+            }
+
+            if (foundTop !== -1 && foundBottom !== -1 && (foundBottom - foundTop) >= 6) {
+                ctoTop = Math.max(yTextMin, foundTop - 2);
+                ctoBottom = Math.min(bottomBorderY - 1, foundBottom + 2);
+            }
+
+            return {
+                leftInset,
+                rightLimit,
+                bottomBorderY,
+                ctoTop,
+                ctoHeight: Math.max(8, ctoBottom - ctoTop + 1)
+            };
         }
 
         // Chuyển vùng chữ trắng trên nền nâu SCADA -> chữ ĐEN sắc nét trên nền TRẮNG sạch (chuẩn tối ưu cho Tesseract LSTM)
-        function createInvertedOcrCanvas(imgEl, sx, sy, sw, sh, lowCut = 102, highCut = 192) {
-            const targetH = Math.min(260, Math.max(120, sh * 3));
-            const rawScale = targetH / Math.max(1, sh);
-            const scale = Math.min(4, Math.max(1.4, rawScale));
+        function createInvertedOcrCanvas(imgEl, sx, sy, sw, sh, lowCut = 132, highCut = 212, preferredScale = 5) {
             const maxDim = 1100;
+            let scale = preferredScale;
+            if (sh * scale < 68) {
+                scale = Math.min(6.5, 76 / Math.max(1, sh));
+            }
             let innerW = Math.max(1, Math.round(sw * scale));
             let innerH = Math.max(1, Math.round(sh * scale));
             if (innerW > maxDim || innerH > maxDim) {
@@ -2063,7 +2129,7 @@
                 if (gray <= lowCut) {
                     out = 255; // Nền nâu & nhãn tối (c.tơ, đ/lít) -> trắng tinh
                 } else if (gray >= highCut) {
-                    out = 0;   // Chữ số trắng sáng -> đen sắc nét
+                    out = 0;   // Lõi chữ số trắng sáng -> đen sắc nét
                 } else {
                     out = Math.round(255 * (highCut - gray) / span);
                 }
@@ -2074,29 +2140,36 @@
             return canvas;
         }
 
-        // Bóc tách chuẩn số công tơ (chịu lỗi dấu phẩy bị đọc nhầm thành dấu chấm hoặc mất phẩy)
+        // Bóc tách chuẩn số công tơ theo TỪNG DÒNG riêng biệt (tuyệt đối không gộp dòng trên dính số 00 vào đầu dòng dưới!)
         function parseScadaMeterNumber(rawText) {
             if (!rawText) return null;
-            const cleaned = rawText.replace(/\s+/g, '');
+            const lines = rawText.split(/\r?\n/).map(l => l.replace(/[ \t]+/g, '')).filter(Boolean);
 
-            // 1. Dạng chuẩn SCADA: 1,099,944.46 hoặc 7,363,649.275
-            const strictMatches = cleaned.match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,3})/g);
-            if (strictMatches && strictMatches.length > 0) {
-                return strictMatches[strictMatches.length - 1].replace(/,/g, '');
-            }
+            const normalizeVal = (val) => val.replace(/^0+(?=[1-9])/, '');
 
-            // 2. Dạng dấu phân cách nghìn bị OCR đọc nhầm ',' thành '.' (VD: 7.363,649.275)
-            const mixedMatches = cleaned.match(/([0-9]{1,3}(?:[,.][0-9]{3})+\.[0-9]{1,3})/g);
-            if (mixedMatches && mixedMatches.length > 0) {
-                const best = mixedMatches[mixedMatches.length - 1];
-                const lastDot = best.lastIndexOf('.');
-                return best.slice(0, lastDot).replace(/[,.]/g, '') + best.slice(lastDot);
-            }
+            // Quét từ dòng dưới lên dòng trên (số công tơ luôn ở dòng cuối)
+            for (let i = lines.length - 1; i >= 0; i--) {
+                const line = lines[i];
 
-            // 3. Dạng không có dấu phẩy nghìn nhưng có >= 5 chữ số nguyên + phần thập phân
-            const plainMatches = cleaned.match(/([0-9]{5,9}\.[0-9]{1,3})/g);
-            if (plainMatches && plainMatches.length > 0) {
-                return plainMatches[plainMatches.length - 1];
+                // 1. Dạng chuẩn SCADA: 1,099,944.46 hoặc 7,363,649.275
+                const strictMatches = line.match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,3})/g);
+                if (strictMatches && strictMatches.length > 0) {
+                    return normalizeVal(strictMatches[strictMatches.length - 1].replace(/,/g, ''));
+                }
+
+                // 2. Dạng dấu phân cách nghìn bị OCR đọc nhầm ',' thành '.' (VD: 7.363,649.275)
+                const mixedMatches = line.match(/([0-9]{1,3}(?:[,.][0-9]{3})+\.[0-9]{1,3})/g);
+                if (mixedMatches && mixedMatches.length > 0) {
+                    const best = mixedMatches[mixedMatches.length - 1];
+                    const lastDot = best.lastIndexOf('.');
+                    return normalizeVal(best.slice(0, lastDot).replace(/[,.]/g, '') + best.slice(lastDot));
+                }
+
+                // 3. Dạng mất dấu phẩy nghìn nhưng đủ >= 5 chữ số nguyên + thập phân
+                const plainMatches = line.match(/([0-9]{5,9}\.[0-9]{1,3})/g);
+                if (plainMatches && plainMatches.length > 0) {
+                    return normalizeVal(plainMatches[plainMatches.length - 1]);
+                }
             }
 
             return null;
@@ -2116,8 +2189,9 @@
                 safeBox.y,
                 safeBox.w * 0.62,
                 safeBox.h * 0.30,
-                100,
-                190
+                115,
+                200,
+                4.5
             );
 
             await worker.setParameters({
@@ -2129,59 +2203,72 @@
 
             // Dự phòng đọc toàn thẻ nếu dòng tiêu đề bị lệch
             if (!codeMatch) {
-                const fullCardCanvas = createInvertedOcrCanvas(imgEl, safeBox.x, safeBox.y, safeBox.w, safeBox.h, 100, 190);
+                const fullCardCanvas = createInvertedOcrCanvas(imgEl, safeBox.x, safeBox.y, safeBox.w, safeBox.h, 120, 205, 3.5);
                 await worker.setParameters({
                     tessedit_char_whitelist: '0123456789.,',
                     tessedit_pageseg_mode: '6'
                 });
                 const fullCardRes = await worker.recognize(fullCardCanvas);
                 codeMatch = fullCardRes.data.text.match(/\b(420[1-6])\b/) || fullCardRes.data.text.replace(/\s+/g, '').match(/(420[1-6])/);
-                if (codeMatch) {
-                    const fallbackVal = parseScadaMeterNumber(fullCardRes.data.text);
-                    if (fallbackVal) {
-                        return { code: codeMatch[1], value: fallbackVal };
-                    }
-                }
+                if (!codeMatch) return null;
             }
 
-            if (!codeMatch) return null;
-
-            // Bước 2: Đọc dòng số công tơ (c.tơ) nằm ở đáy khung trong
-            const { leftInset, rightLimit } = findInnerFrameHorizontalBounds(imgEl, safeBox);
-            const contentStartX = safeBox.x + leftInset;
-            const contentWidth = Math.max(12, Math.min(w - contentStartX, rightLimit - leftInset));
-
-            const ctoLineCanvas = createInvertedOcrCanvas(
-                imgEl,
-                contentStartX,
-                safeBox.y + safeBox.h * 0.68,
-                contentWidth,
-                safeBox.h * 0.27,
-                102,
-                192
-            );
+            // Bước 2: Cắt CHÍNH XÁC dòng số công tơ (c.tơ) dựa trên biên khung & chiếu điểm sáng
+            const bounds = findInnerFrameAndCtoBounds(imgEl, safeBox);
+            const contentStartX = safeBox.x + bounds.leftInset;
+            const contentWidth = Math.max(12, Math.min(w - contentStartX, bounds.rightLimit - bounds.leftInset));
+            const ctoY = safeBox.y + bounds.ctoTop;
+            const ctoH = Math.min(h - ctoY, bounds.ctoHeight);
 
             await worker.setParameters({
                 tessedit_char_whitelist: '0123456789.,',
                 tessedit_pageseg_mode: '7'
             });
-            const ctoRes = await worker.recognize(ctoLineCanvas);
-            const lineVal = parseScadaMeterNumber(ctoRes.data.text);
 
-            // Nếu dòng c.tơ đã đọc ra số công tơ hợp lệ (>= 5 chữ số nguyên) thì trả kết quả ngay cho nhanh
-            if (lineVal && lineVal.split('.')[0].length >= 5) {
-                return { code: codeMatch[1], value: lineVal };
+            // Thử đa ngưỡng cho font in đậm (tránh nhầm 9 thành 8, 6 thành 0, hoặc mất số cuối)
+            const passConfigs = [
+                { low: 136, high: 214, scale: 6 },
+                { low: 152, high: 226, scale: 6 },
+                { low: 116, high: 198, scale: 5.5 }
+            ];
+
+            let bestResult = null;
+            const voteMap = {};
+
+            for (let p = 0; p < passConfigs.length; p++) {
+                const cfg = passConfigs[p];
+                const ctoCanvas = createInvertedOcrCanvas(imgEl, contentStartX, ctoY, contentWidth, ctoH, cfg.low, cfg.high, cfg.scale);
+                const res = await worker.recognize(ctoCanvas);
+                const val = parseScadaMeterNumber(res.data.text);
+                const conf = Number(res.data.confidence || 0);
+
+                if (val && val.split('.')[0].length >= 5) {
+                    const score = conf + (val.split('.')[1]?.length >= 2 ? 4 : 0);
+                    voteMap[val] = (voteMap[val] || 0) + 1;
+                    if (!bestResult || score > bestResult.score) {
+                        bestResult = { val, score, conf };
+                    }
+                    // Nếu 2 pass đồng thuận ra cùng 1 số chính xác hoặc pass 1 cực kỳ tự tin (>= 93) -> chốt luôn
+                    if (voteMap[val] >= 2 || (p === 0 && conf >= 93)) {
+                        return { code: codeMatch[1], value: val };
+                    }
+                }
             }
 
-            // Bước 3 (dự phòng): Đọc toàn bộ khối số bên trong khung
+            if (bestResult) {
+                return { code: codeMatch[1], value: bestResult.val };
+            }
+
+            // Bước 3 (dự phòng): Đọc toàn khối số bên trong khung (đã cắt đúng viền trái/phải/đáy)
             const innerBlockCanvas = createInvertedOcrCanvas(
                 imgEl,
                 contentStartX,
-                safeBox.y + safeBox.h * 0.26,
+                safeBox.y + safeBox.h * 0.28,
                 contentWidth,
-                safeBox.h * 0.70,
-                100,
-                190
+                Math.max(12, bounds.bottomBorderY - safeBox.h * 0.28 - 1),
+                132,
+                212,
+                4.5
             );
 
             await worker.setParameters({
@@ -2191,15 +2278,8 @@
             const blockRes = await worker.recognize(innerBlockCanvas);
             const blockVal = parseScadaMeterNumber(blockRes.data.text);
 
-            let chosenVal = lineVal;
-            if (lineVal && blockVal) {
-                chosenVal = blockVal.replace(/\D/g, '').length > lineVal.replace(/\D/g, '').length ? blockVal : lineVal;
-            } else if (blockVal) {
-                chosenVal = blockVal;
-            }
-
-            if (chosenVal) {
-                return { code: codeMatch[1], value: chosenVal };
+            if (blockVal) {
+                return { code: codeMatch[1], value: blockVal };
             }
             return null;
         }
