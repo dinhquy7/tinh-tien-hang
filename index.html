@@ -335,14 +335,14 @@
                 <div class="w-full sm:w-auto inline-flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-1.5 sm:gap-2 bg-white px-2.5 sm:px-3.5 py-2 rounded-xl shadow-sm border border-slate-200" id="fuel-price-bar">
                     <div class="flex items-center justify-between sm:flex-col sm:items-start sm:pr-1">
                         <span class="text-[11px] font-bold text-[#07145c] leading-none">Đơn giá (đ/lít)</span>
-                        <span class="text-[10px] italic text-slate-400 leading-none sm:mt-0.5">31/12/2026</span>
+                        <span class="text-[10px] italic text-slate-400 leading-none sm:mt-0.5">01/01/2027</span>
                     </div>
 
                     <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2">
                         <!-- Xăng E10-95III: Đỏ -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-red-50 border border-red-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-red-700">
                             <span class="truncate">E10-95III</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá E10-95III" id="price-e10" value="18900"
+                            <input type="text" data-numpad="int" data-label="Đơn giá E10-95III" id="price-e10" value="20790"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-red-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-red-800 bg-white focus:border-red-600 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -350,7 +350,7 @@
                         <!-- Dầu mới: Xanh ngọc -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-teal-50 border border-teal-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-teal-700">
                             <span class="truncate">Dầu mới</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu mới" id="price-new-oil" value="23610"
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu mới" id="price-new-oil" value="25760"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-teal-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-teal-800 bg-white focus:border-teal-600 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -358,7 +358,7 @@
                         <!-- Dầu cũ: Xanh dương đậm -->
                         <label class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 bg-blue-50 border border-blue-200 px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-blue-800">
                             <span class="truncate">Dầu cũ</span>
-                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu cũ" id="price-old-oil" value="21510"
+                            <input type="text" data-numpad="int" data-label="Đơn giá Dầu cũ" id="price-old-oil" value="23660"
                                    class="fuel-price-input tabular-nums w-full sm:w-20 border border-blue-300 rounded px-1.5 py-0.5 text-xs sm:text-[11px] font-bold text-blue-900 bg-white focus:border-blue-700 focus:outline-none text-right"
                                    oninput="syncFuelPrices()">
                         </label>
@@ -806,18 +806,18 @@
 
     <script>
         const DEFAULT_PRICES = {
-            e10: '18900',
-            newOil: '23610',
-            oldOil: '21510'
+            e10: '20790',
+            newOil: '25760',
+            oldOil: '23660'
         };
 
         const nozzleData = {
-            1: { id: 1, shortName: "Vòi 1", fuel: "Dầu cũ", price: 21510, theme: "blue" },
-            2: { id: 2, shortName: "Vòi 2", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
-            3: { id: 3, shortName: "Vòi 3", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
-            4: { id: 4, shortName: "Vòi 4", fuel: "Dầu mới", price: 23610, theme: "teal" },
-            5: { id: 5, shortName: "Vòi 5", fuel: "Xăng E10-95III", price: 18900, theme: "red" },
-            6: { id: 6, shortName: "Vòi 6", fuel: "Dầu mới", price: 23610, theme: "teal" }
+            1: { id: 1, shortName: "Vòi 1", fuel: "Dầu cũ", price: 23660, theme: "blue" },
+            2: { id: 2, shortName: "Vòi 2", fuel: "Xăng E10-95III", price: 20790, theme: "red" },
+            3: { id: 3, shortName: "Vòi 3", fuel: "Xăng E10-95III", price: 20790, theme: "red" },
+            4: { id: 4, shortName: "Vòi 4", fuel: "Dầu mới", price: 25760, theme: "teal" },
+            5: { id: 5, shortName: "Vòi 5", fuel: "Xăng E10-95III", price: 20790, theme: "red" },
+            6: { id: 6, shortName: "Vòi 6", fuel: "Dầu mới", price: 25760, theme: "teal" }
         };
 
         const fuelThemes = {
@@ -1836,15 +1836,39 @@
             }
         }
 
-        // Dò tọa độ từng thẻ vòi màu nâu trên ảnh SCADA
+        // Dùng chung 1 Tesseract Worker duy nhất + hàng đợi tuần tự (tránh tràn RAM / crash worker trên Safari iPhone)
+        let sharedOcrWorkerPromise = null;
+        let ocrTaskQueue = Promise.resolve();
+
+        function getSharedOcrWorker() {
+            if (!sharedOcrWorkerPromise) {
+                sharedOcrWorkerPromise = Tesseract.createWorker('eng').catch(err => {
+                    sharedOcrWorkerPromise = null;
+                    throw err;
+                });
+            }
+            return sharedOcrWorkerPromise;
+        }
+
+        function enqueueOcrTask(taskFn) {
+            const next = ocrTaskQueue.then(taskFn, taskFn);
+            ocrTaskQueue = next.catch(() => {});
+            return next;
+        }
+
+        // Dò tọa độ từng thẻ vòi màu nâu trên ảnh SCADA (thu nhỏ về tối đa 900px để tiết kiệm RAM & chạy cực nhanh trên ảnh Retina iPhone)
         function detectScadaNozzleBoxes(imgEl) {
-            const w = imgEl.naturalWidth;
-            const h = imgEl.naturalHeight;
+            const origW = imgEl.naturalWidth;
+            const origH = imgEl.naturalHeight;
+            const scanScale = Math.min(1, 900 / Math.max(origW, 1));
+            const w = Math.max(1, Math.round(origW * scanScale));
+            const h = Math.max(1, Math.round(origH * scanScale));
+
             const scanCanvas = document.createElement('canvas');
             scanCanvas.width = w;
             scanCanvas.height = h;
             const ctx = scanCanvas.getContext('2d');
-            ctx.drawImage(imgEl, 0, 0);
+            ctx.drawImage(imgEl, 0, 0, w, h);
 
             const data = ctx.getImageData(0, 0, w, h).data;
             const visited = new Uint8Array(w * h);
@@ -1853,7 +1877,7 @@
                 const r = data[idx];
                 const g = data[idx + 1];
                 const b = data[idx + 2];
-                return (r - b >= 18) && (r > g) && (r >= 40) && (r <= 200) && (b <= 105);
+                return (r - b >= 16) && (r > g) && (r >= 35) && (r <= 205) && (b <= 110);
             }
 
             const boxes = [];
@@ -1904,24 +1928,32 @@
 
                     const bw = maxX - minX;
                     const bh = maxY - minY;
-                    if (bw >= 50 && bh >= 60 && count >= 250) {
-                        boxes.push({ x: minX, y: minY, w: bw, h: bh });
+                    if (bw >= 36 && bh >= 40 && bw <= w * 0.92 && bh <= h * 0.92 && count >= 120) {
+                        const inv = 1 / scanScale;
+                        boxes.push({
+                            x: Math.max(0, Math.round(minX * inv)),
+                            y: Math.max(0, Math.round(minY * inv)),
+                            w: Math.min(origW, Math.round(bw * inv)),
+                            h: Math.min(origH, Math.round(bh * inv))
+                        });
                     }
                 }
             }
 
+            // Sắp xếp từ trên xuống dưới, trái sang phải
+            boxes.sort((a, b) => (Math.abs(a.y - b.y) > 40 ? a.y - b.y : a.x - b.x));
             return boxes;
         }
 
         function getFallbackGridBoxes(w, h) {
             const cols = [
-                { x: w * 0.40, w: w * 0.30 },
-                { x: w * 0.65, w: w * 0.35 }
+                { x: w * 0.38, w: w * 0.32 },
+                { x: w * 0.64, w: w * 0.36 }
             ];
             const rows = [
-                { y: h * 0.08, h: h * 0.25 },
-                { y: h * 0.30, h: h * 0.25 },
-                { y: h * 0.52, h: h * 0.25 },
+                { y: h * 0.06, h: h * 0.26 },
+                { y: h * 0.29, h: h * 0.26 },
+                { y: h * 0.51, h: h * 0.26 },
                 { y: h * 0.72, h: h * 0.28 }
             ];
             const grid = [];
@@ -1938,42 +1970,78 @@
             return grid;
         }
 
-        function findInnerFrameLeftOffset(imgEl, box) {
-            const scanW = Math.max(1, Math.round(box.w * 0.28));
+        // Tìm viền trái & phải của khung trong chứa số công tơ để cắt sạch đường kẻ đứng
+        function findInnerFrameHorizontalBounds(imgEl, box) {
+            const scanW = Math.max(4, Math.min(Math.round(box.w), 300));
             const scanY = Math.round(box.y + box.h * 0.34);
-            const scanH = Math.max(1, Math.round(box.h * 0.52));
+            const scanH = Math.max(4, Math.round(box.h * 0.52));
+            const ratioX = box.w / scanW;
 
             const c = document.createElement('canvas');
             c.width = scanW;
             c.height = scanH;
             const ctx = c.getContext('2d');
-            ctx.drawImage(imgEl, box.x, scanY, scanW, scanH, 0, 0, scanW, scanH);
+            ctx.drawImage(imgEl, box.x, scanY, box.w, scanH, 0, 0, scanW, scanH);
             const d = ctx.getImageData(0, 0, scanW, scanH).data;
 
-            let borderRightEdge = -1;
-            for (let x = 2; x < scanW - 2; x++) {
+            const colBrightRatio = new Float32Array(scanW);
+            for (let x = 0; x < scanW; x++) {
                 let brightCount = 0;
                 for (let y = 0; y < scanH; y++) {
                     const idx = (y * scanW + x) * 4;
                     const gray = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-                    if (gray > 140) brightCount++;
+                    if (gray > 115) brightCount++;
                 }
-                if (brightCount > scanH * 0.72) {
-                    borderRightEdge = x;
-                } else if (borderRightEdge !== -1) {
-                    return Math.min(scanW - 1, borderRightEdge + 2);
+                colBrightRatio[x] = brightCount / scanH;
+            }
+
+            // Quét viền đứng bên trái (trong khoảng 2%..22% chiều rộng thẻ)
+            let leftInset = Math.max(2, Math.round(box.w * 0.04));
+            let leftBorderEnd = -1;
+            const leftMin = Math.max(2, Math.round(scanW * 0.02));
+            const leftMax = Math.round(scanW * 0.22);
+            for (let x = leftMin; x < leftMax; x++) {
+                if (colBrightRatio[x] > 0.72) {
+                    leftBorderEnd = x;
+                } else if (leftBorderEnd !== -1) {
+                    leftInset = Math.round((leftBorderEnd + 2) * ratioX);
+                    break;
                 }
             }
 
-            return Math.max(2, Math.round(box.w * 0.04));
+            // Quét từ phải sang trái để bắt đúng đường kẻ đứng bên phải khung số (không bao giờ cắt nhầm chữ số cuối)
+            let rightLimit = Math.round(box.w * 0.85);
+            const rightMin = Math.round(scanW * 0.70);
+            const rightMax = Math.round(scanW * 0.94);
+            for (let x = rightMax; x >= rightMin; x--) {
+                if (colBrightRatio[x] > 0.78) {
+                    let leftEdgeOfRightBorder = x;
+                    while (leftEdgeOfRightBorder > rightMin && colBrightRatio[leftEdgeOfRightBorder - 1] > 0.78) {
+                        leftEdgeOfRightBorder--;
+                    }
+                    rightLimit = Math.max(leftInset + 20, Math.round((leftEdgeOfRightBorder - 2) * ratioX));
+                    break;
+                }
+            }
+
+            return { leftInset, rightLimit };
         }
 
-        function createPaddedEnhancedCanvas(imgEl, sx, sy, sw, sh, contrast = 1.5, brightness = 6) {
-            const scale = 4;
-            const pad = 32;
-            const innerW = Math.max(1, Math.round(sw * scale));
-            const innerH = Math.max(1, Math.round(sh * scale));
+        // Chuyển vùng chữ trắng trên nền nâu SCADA -> chữ ĐEN sắc nét trên nền TRẮNG sạch (chuẩn tối ưu cho Tesseract LSTM)
+        function createInvertedOcrCanvas(imgEl, sx, sy, sw, sh, lowCut = 102, highCut = 192) {
+            const targetH = Math.min(260, Math.max(120, sh * 3));
+            const rawScale = targetH / Math.max(1, sh);
+            const scale = Math.min(4, Math.max(1.4, rawScale));
+            const maxDim = 1100;
+            let innerW = Math.max(1, Math.round(sw * scale));
+            let innerH = Math.max(1, Math.round(sh * scale));
+            if (innerW > maxDim || innerH > maxDim) {
+                const shrink = maxDim / Math.max(innerW, innerH);
+                innerW = Math.max(1, Math.round(innerW * shrink));
+                innerH = Math.max(1, Math.round(innerH * shrink));
+            }
 
+            const pad = 28;
             const canvas = document.createElement('canvas');
             canvas.width = innerW + pad * 2;
             canvas.height = innerH + pad * 2;
@@ -1988,107 +2056,159 @@
 
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const d = imgData.data;
+            const span = Math.max(1, highCut - lowCut);
             for (let i = 0; i < d.length; i += 4) {
-                let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                gray = (gray - 128) * contrast + 128 + brightness;
-                if (gray < 0) gray = 0;
-                if (gray > 255) gray = 255;
-                d[i] = d[i + 1] = d[i + 2] = gray;
+                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                let out;
+                if (gray <= lowCut) {
+                    out = 255; // Nền nâu & nhãn tối (c.tơ, đ/lít) -> trắng tinh
+                } else if (gray >= highCut) {
+                    out = 0;   // Chữ số trắng sáng -> đen sắc nét
+                } else {
+                    out = Math.round(255 * (highCut - gray) / span);
+                }
+                d[i] = d[i + 1] = d[i + 2] = out;
+                d[i + 3] = 255;
             }
             ctx.putImageData(imgData, 0, 0);
             return canvas;
         }
 
-        async function readSingleBox(imgEl, box, w, h) {
-            const safeW = Math.max(10, Math.min(w - box.x, box.w));
-            const safeH = Math.max(10, Math.min(h - box.y, box.h));
-            const safeBox = { x: Math.max(0, box.x), y: Math.max(0, box.y), w: safeW, h: safeH };
+        // Bóc tách chuẩn số công tơ (chịu lỗi dấu phẩy bị đọc nhầm thành dấu chấm hoặc mất phẩy)
+        function parseScadaMeterNumber(rawText) {
+            if (!rawText) return null;
+            const cleaned = rawText.replace(/\s+/g, '');
 
-            const headerCanvas = createPaddedEnhancedCanvas(
+            // 1. Dạng chuẩn SCADA: 1,099,944.46 hoặc 7,363,649.275
+            const strictMatches = cleaned.match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,3})/g);
+            if (strictMatches && strictMatches.length > 0) {
+                return strictMatches[strictMatches.length - 1].replace(/,/g, '');
+            }
+
+            // 2. Dạng dấu phân cách nghìn bị OCR đọc nhầm ',' thành '.' (VD: 7.363,649.275)
+            const mixedMatches = cleaned.match(/([0-9]{1,3}(?:[,.][0-9]{3})+\.[0-9]{1,3})/g);
+            if (mixedMatches && mixedMatches.length > 0) {
+                const best = mixedMatches[mixedMatches.length - 1];
+                const lastDot = best.lastIndexOf('.');
+                return best.slice(0, lastDot).replace(/[,.]/g, '') + best.slice(lastDot);
+            }
+
+            // 3. Dạng không có dấu phẩy nghìn nhưng có >= 5 chữ số nguyên + phần thập phân
+            const plainMatches = cleaned.match(/([0-9]{5,9}\.[0-9]{1,3})/g);
+            if (plainMatches && plainMatches.length > 0) {
+                return plainMatches[plainMatches.length - 1];
+            }
+
+            return null;
+        }
+
+        async function readSingleBox(worker, imgEl, box, w, h) {
+            const safeX = Math.max(0, box.x);
+            const safeY = Math.max(0, box.y);
+            const safeW = Math.max(10, Math.min(w - safeX, box.w));
+            const safeH = Math.max(10, Math.min(h - safeY, box.h));
+            const safeBox = { x: safeX, y: safeY, w: safeW, h: safeH };
+
+            // Bước 1: Đọc mã vòi (4201 - 4206) ở góc trên trái của thẻ
+            const headerCanvas = createInvertedOcrCanvas(
                 imgEl,
                 safeBox.x,
                 safeBox.y,
-                safeBox.w * 0.60,
-                safeBox.h * 0.28,
-                1.5,
-                10
+                safeBox.w * 0.62,
+                safeBox.h * 0.30,
+                100,
+                190
             );
 
-            const leftInset = findInnerFrameLeftOffset(imgEl, safeBox);
-            const contentStartX = safeBox.x + leftInset;
-            const contentWidth = Math.max(10, Math.min(w - contentStartX, safeBox.w * 0.85 - leftInset));
-
-            const ctoLineCanvas = createPaddedEnhancedCanvas(
-                imgEl,
-                contentStartX,
-                safeBox.y + safeBox.h * 0.70,
-                contentWidth,
-                safeBox.h * 0.25,
-                1.5,
-                8
-            );
-
-            const innerBlockCanvas = createPaddedEnhancedCanvas(
-                imgEl,
-                contentStartX,
-                safeBox.y + safeBox.h * 0.26,
-                contentWidth,
-                safeBox.h * 0.69,
-                1.45,
-                6
-            );
-
-            const [headerRes, ctoRes, blockRes] = await Promise.all([
-                Tesseract.recognize(headerCanvas, 'eng', {
-                    tessedit_char_whitelist: '0123456789',
-                    tessedit_pageseg_mode: '7'
-                }),
-                Tesseract.recognize(ctoLineCanvas, 'eng', {
-                    tessedit_char_whitelist: '0123456789.,',
-                    tessedit_pageseg_mode: '7'
-                }),
-                Tesseract.recognize(innerBlockCanvas, 'eng', {
-                    tessedit_char_whitelist: '0123456789.,'
-                })
-            ]);
-
+            await worker.setParameters({
+                tessedit_char_whitelist: '0123456789',
+                tessedit_pageseg_mode: '7'
+            });
+            const headerRes = await worker.recognize(headerCanvas);
             let codeMatch = headerRes.data.text.replace(/\s+/g, '').match(/(420[1-6])/);
+
+            // Dự phòng đọc toàn thẻ nếu dòng tiêu đề bị lệch
             if (!codeMatch) {
-                const fullCardCanvas = createPaddedEnhancedCanvas(imgEl, safeBox.x, safeBox.y, safeBox.w, safeBox.h, 1.45, 8);
-                const fullCardRes = await Tesseract.recognize(fullCardCanvas, 'eng');
-                codeMatch = fullCardRes.data.text.match(/\b(420[1-6])\b/);
+                const fullCardCanvas = createInvertedOcrCanvas(imgEl, safeBox.x, safeBox.y, safeBox.w, safeBox.h, 100, 190);
+                await worker.setParameters({
+                    tessedit_char_whitelist: '0123456789.,',
+                    tessedit_pageseg_mode: '6'
+                });
+                const fullCardRes = await worker.recognize(fullCardCanvas);
+                codeMatch = fullCardRes.data.text.match(/\b(420[1-6])\b/) || fullCardRes.data.text.replace(/\s+/g, '').match(/(420[1-6])/);
                 if (codeMatch) {
-                    const fallbackCto = fullCardRes.data.text.match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2,3})/g);
-                    if (fallbackCto && fallbackCto.length > 0) {
-                        return { code: codeMatch[1], value: fallbackCto[fallbackCto.length - 1].replace(/,/g, '') };
+                    const fallbackVal = parseScadaMeterNumber(fullCardRes.data.text);
+                    if (fallbackVal) {
+                        return { code: codeMatch[1], value: fallbackVal };
                     }
                 }
             }
 
             if (!codeMatch) return null;
 
-            const lineMatch = ctoRes.data.text.replace(/\s+/g, '').match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2,3})/);
-            const blockMatches = blockRes.data.text.match(/([0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2,3})/g);
-            const blockLast = (blockMatches && blockMatches.length > 0) ? blockMatches[blockMatches.length - 1] : null;
+            // Bước 2: Đọc dòng số công tơ (c.tơ) nằm ở đáy khung trong
+            const { leftInset, rightLimit } = findInnerFrameHorizontalBounds(imgEl, safeBox);
+            const contentStartX = safeBox.x + leftInset;
+            const contentWidth = Math.max(12, Math.min(w - contentStartX, rightLimit - leftInset));
 
-            let chosenRaw = null;
-            if (lineMatch && blockLast) {
-                const lineDigits = lineMatch[1].replace(/\D/g, '');
-                const blockDigits = blockLast.replace(/\D/g, '');
-                chosenRaw = blockDigits.length > lineDigits.length ? blockLast : lineMatch[1];
-            } else if (lineMatch) {
-                chosenRaw = lineMatch[1];
-            } else if (blockLast) {
-                chosenRaw = blockLast;
+            const ctoLineCanvas = createInvertedOcrCanvas(
+                imgEl,
+                contentStartX,
+                safeBox.y + safeBox.h * 0.68,
+                contentWidth,
+                safeBox.h * 0.27,
+                102,
+                192
+            );
+
+            await worker.setParameters({
+                tessedit_char_whitelist: '0123456789.,',
+                tessedit_pageseg_mode: '7'
+            });
+            const ctoRes = await worker.recognize(ctoLineCanvas);
+            const lineVal = parseScadaMeterNumber(ctoRes.data.text);
+
+            // Nếu dòng c.tơ đã đọc ra số công tơ hợp lệ (>= 5 chữ số nguyên) thì trả kết quả ngay cho nhanh
+            if (lineVal && lineVal.split('.')[0].length >= 5) {
+                return { code: codeMatch[1], value: lineVal };
             }
 
-            if (chosenRaw) {
-                return { code: codeMatch[1], value: chosenRaw.replace(/,/g, '') };
+            // Bước 3 (dự phòng): Đọc toàn bộ khối số bên trong khung
+            const innerBlockCanvas = createInvertedOcrCanvas(
+                imgEl,
+                contentStartX,
+                safeBox.y + safeBox.h * 0.26,
+                contentWidth,
+                safeBox.h * 0.70,
+                100,
+                190
+            );
+
+            await worker.setParameters({
+                tessedit_char_whitelist: '0123456789.,',
+                tessedit_pageseg_mode: '6'
+            });
+            const blockRes = await worker.recognize(innerBlockCanvas);
+            const blockVal = parseScadaMeterNumber(blockRes.data.text);
+
+            let chosenVal = lineVal;
+            if (lineVal && blockVal) {
+                chosenVal = blockVal.replace(/\D/g, '').length > lineVal.replace(/\D/g, '').length ? blockVal : lineVal;
+            } else if (blockVal) {
+                chosenVal = blockVal;
+            }
+
+            if (chosenVal) {
+                return { code: codeMatch[1], value: chosenVal };
             }
             return null;
         }
 
-        async function extractScada(type) {
+        function extractScada(type) {
+            return enqueueOcrTask(() => runExtractScada(type));
+        }
+
+        async function runExtractScada(type) {
             const imgEl = document.getElementById(`scada-img-${type}`);
             const statusEl = document.getElementById(`scada-status-${type}`);
 
@@ -2098,27 +2218,40 @@
             const w = imgEl.naturalWidth;
             const h = imgEl.naturalHeight;
 
-            statusEl.textContent = 'Đang nhận diện số công tơ trên ảnh SCADA...';
+            statusEl.textContent = 'Đang khởi tạo bộ nhận diện SCADA...';
 
             try {
+                const worker = await getSharedOcrWorker();
+                if (mySession !== scadaSession[type]) return;
+
                 const parsedMap = {};
                 const cardBoxes = detectScadaNozzleBoxes(imgEl);
 
                 if (cardBoxes.length > 0) {
-                    const cardResults = await Promise.all(cardBoxes.map((box) => readSingleBox(imgEl, box, w, h)));
-                    if (mySession !== scadaSession[type]) return;
-                    for (const item of cardResults) {
+                    for (let i = 0; i < cardBoxes.length; i++) {
+                        if (mySession !== scadaSession[type]) return;
+                        statusEl.textContent = `Đang đọc số công tơ (${i + 1}/${cardBoxes.length})...`;
+                        const item = await readSingleBox(worker, imgEl, cardBoxes[i], w, h);
+                        if (mySession !== scadaSession[type]) return;
                         if (item && item.code && item.value) {
                             parsedMap[item.code] = item.value;
                         }
                     }
                 }
 
-                if (!parsedMap['4206'] || Object.keys(parsedMap).length < 6) {
+                // Kiểm tra các vòi đang tích chọn đã đọc đủ chưa; chỉ quét lưới dự phòng khi còn thiếu
+                const selectedCodes = Array.from(document.querySelectorAll('#nozzles-container .nozzle-row'))
+                    .map(row => String(4200 + Number(row.getAttribute('data-id'))));
+                const missingSelected = selectedCodes.some(code => !parsedMap[code]);
+
+                if (cardBoxes.length === 0 || missingSelected) {
                     const gridBoxes = getFallbackGridBoxes(w, h);
-                    const gridResults = await Promise.all(gridBoxes.map((box) => readSingleBox(imgEl, box, w, h)));
-                    if (mySession !== scadaSession[type]) return;
-                    for (const item of gridResults) {
+                    for (let i = 0; i < gridBoxes.length; i++) {
+                        if (mySession !== scadaSession[type]) return;
+                        if (selectedCodes.length > 0 && selectedCodes.every(code => parsedMap[code])) break;
+                        statusEl.textContent = `Đang quét bổ sung (${i + 1}/${gridBoxes.length})...`;
+                        const item = await readSingleBox(worker, imgEl, gridBoxes[i], w, h);
+                        if (mySession !== scadaSession[type]) return;
                         if (item && item.code && item.value && !parsedMap[item.code]) {
                             parsedMap[item.code] = item.value;
                         }
@@ -2130,7 +2263,7 @@
                 scadaParsedMap[type] = parsedMap;
 
                 if (codes.length === 0) {
-                    statusEl.textContent = 'Không tìm thấy mã vòi & số công tơ phù hợp.';
+                    statusEl.textContent = 'Không tìm thấy mã vòi & số công tơ phù hợp. Hãy chụp rõ khung SCADA.';
                     return;
                 }
 
@@ -2162,8 +2295,8 @@
                 }
 
                 statusEl.textContent = filledCount > 0
-                    ? `Đã điền ${filledCount} vòi vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
-                    : `Đã đọc ảnh nhưng chưa khớp vòi đang chọn.`;
+                    ? `Đã điền ${filledCount} vòi (${selectedCodes.filter(c => parsedMap[c]).join(', ')}) vào ô Số ${type === 'start' ? 'đầu' : 'cuối'}.`
+                    : `Đã đọc mã (${codes.join(', ')}) nhưng chưa khớp vòi đang chọn.`;
 
                 // Nếu sau khi dán/đọc ảnh SCADA đã có đủ toàn bộ số công tơ hợp lệ -> chuyển con trỏ ngay xuống ô Thẻ ngân hàng
                 if (filledCount > 0 && areAllNozzlesCompleted()) {
